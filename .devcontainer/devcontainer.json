@@ -2,12 +2,10 @@
   "name": "AIE2026",
   "image": "mcr.microsoft.com/devcontainers/python:3.12",
   "features": {
-<<<<<<< HEAD
-    // 第3回の Pi デモ・発展課題用
-    "ghcr.io/devcontainers/features/node:1": { "version": "lts" },
-    "ghcr.io/devcontainers/features/github-cli:1": {}
-=======
-    // 第3回の Pi デモ・発展課題用（第7回は simplechat の画面のビルドにも使う）
+    // // 第3回の Pi デモ・発展課題用
+    // "ghcr.io/devcontainers/features/node:1": { "version": "lts" },
+    // "ghcr.io/devcontainers/features/github-cli:1": {}
+    // // 第3回の Pi デモ・発展課題用（第7回は simplechat の画面のビルドにも使う）
     "ghcr.io/devcontainers/features/node:1": { "version": "lts" },
     // 第7回: AWS へのデプロイ（Terraform と AWS CLI）
     "ghcr.io/devcontainers/features/terraform:1": {
@@ -16,7 +14,6 @@
       "terragrunt": "none"
     },
     "ghcr.io/devcontainers/features/aws-cli:1": { "version": "latest" }
->>>>>>> upstream/main
   },
   "containerEnv": {
     "PYDANTIC_AI_NO_BANNER": "1",
@@ -44,11 +41,7 @@
   "postStartCommand": "bash .devcontainer/claude-data.sh setup",
   "customizations": {
     "vscode": {
-<<<<<<< HEAD
-      "extensions": ["ms-python.python", "GitHub.copilot-chat", "anthropic.claude-code"],
-=======
-      "extensions": ["ms-python.python", "GitHub.copilot-chat", "hashicorp.terraform"],
->>>>>>> upstream/main
+      "extensions": ["ms-python.python", "GitHub.copilot-chat", "anthropic.claude-code", "hashicorp.terraform"],
       "settings": {
         "python.defaultInterpreterPath": "${containerWorkspaceFolder}/.venv/bin/python",
         "[markdown]": {

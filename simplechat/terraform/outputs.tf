@@ -52,3 +52,25 @@ output "cloudfront_distribution_id" {
   description = "CloudFront ディストリビューション ID（キャッシュ削除などに使う）"
   value       = aws_cloudfront_distribution.website.id
 }
+
+# variable "stable_version" {
+#   description = "エイリアス live が主に指すバージョン（Blue）。null のときは最新のバージョン"
+#   type        = string
+#   default     = null
+# }
+
+# variable "canary_weight" {
+#   description = "最新のバージョン（Green）に振り分ける割合（0 以上 1 未満）"
+#   type        = number
+#   default     = 0
+
+#   validation {
+#     condition     = var.canary_weight >= 0 && var.canary_weight < 1
+#     error_message = "canary_weight は 0 以上 1 未満にしてください。"
+#   }
+# }
+
+output "chat_lambda_latest_version" {
+  value = aws_lambda_function.chat.version
+}
+

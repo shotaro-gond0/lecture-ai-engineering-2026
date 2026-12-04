@@ -91,11 +91,18 @@
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
+- どこまで進んだか：発展2
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
 - AI ツールを使った箇所と、自分で確かめた範囲：
+  - AI ツール（Claude.ai）
+    - 「実装」で model_id を Gemini 3.8 Flash に変更するために必要なコーディング
+    - ログの時間集計と、月額費用計算の一覧表
+  - 自分で確かめた範囲
+    - ソースコードに沿った動作の流れと、実際の動作テスト
+    - AWSの価格根拠Webサイトの内容確認、導出計算式の確認、一覧表の解釈
 - 気づき・疑問：
+  - Terraform のような Declarative な文法による IaC は設計と変更管理・周知・判断と問題発生時の対処運用性に優れており、Claude Code のような AI Agent と組み合わせて使うことで迅速かつ安全にシステムを開発・運用することができる。ただし、IaCのためのツールもAI Agentも、シナリオに沿った考え方、ポリシーの明文化と、エビデンス、アーティファクトの管理及びチームでの運用ルール周知徹底がそれらのメリットを活かすために必須と考えられる。
 
 ### 基礎 の記録
 
@@ -680,31 +687,327 @@ Plan: 0 to add, 1 to change, 0 to destroy.
 Changes to Outputs:
   ~ model_id                   = "gemini-3.8-flash" -> "us.amazon.nova-lite-v1:0"
 ```
-
+```ログ
+2026-12-04T15:33:05.170000+00:00 2026/12/04/[$LATEST]58b31cdf351447e5beb33bf4defb62a6 Using model: us.amazon.nova-lite-v1:0
+2026-12-04T15:33:07.227000+00:00 2026/12/04/[$LATEST]58b31cdf351447e5beb33bf4defb62a6 Bedrock response: {"output": {"message": {"content": [{"text": "こんにちは！私は多岐にわたる質問に答えることができるチャットボットです。以下にいくつかの例を挙げます：\n\n1. **情報提供**: 世界の国々、歴史的出来事、科学技術、文化などに関する情報をお届けします。\n2. **アドバイス**: 勉強法、キャリアのアドバイス、健康的な生活習慣などについての提案ができます。\n3. **翻訳**: いくつかの言語でのコミュニケーションを支援します（ただし、専門的な翻訳には注意が必要です）。\n4. **プログラミングの質問**: 基本的なプログラミングの質問、アルゴリズム、データ構造などについて説明します。\n5. **趣味の提案**: 映画、本、レシピ、旅行先などについてのおすすめを提供します。\n6. **数学の問題解決**: 基本的な数学の問題を解いたり、解き方を説明したりします。\n\n具体的に何か質問があれば、お気軽にお尋ねください！"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 7, "outputTokens": 219, "totalTokens": 226, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-04T15:33:07.232000+00:00 2026/12/04/[$LATEST]58b31cdf351447e5beb33bf4defb62a6 REPORT RequestId: 4ac93cf1-05e0-4cc4-b2f8-902912986d6f    Duration: 3860.25 ms    Billed Duration: 4142 ms       Memory Size: 128 MB     Max Memory Used: 90 MB  Init Duration: 281.44 ms
+2026-12-04T15:33:19.872000+00:00 2026/12/04/[$LATEST]58b31cdf351447e5beb33bf4defb62a6 Using model: us.amazon.nova-lite-v1:0
+2026-12-04T15:33:22.129000+00:00 2026/12/04/[$LATEST]58b31cdf351447e5beb33bf4defb62a6 Bedrock response: {"output": {"message": {"content": [{"text": "私のようなAIアシスタントは、機械学習モデルに基づいて構築されており、さまざまな方法で指示やトレーニングを受けています：\n\n1. **データセットの学習**: 広範なテキストデータ（本、ウェブサイト、記事など）を学習して、自然言語を理解し、文脈を捉え、適切な応答を生成する能力を獲得します。\n\n2. **強化学習**: ユーザーからのフィードバックを基に、より良い応答を提供するよう学習します。ユーザーが応答に満足すると、その応答の価値が上がり、将来同様の質問に対してより良い回答を提供するようになります。\n\n3. **教師あり学習**: 人間の専門家が事前に用意したデータセットを使用して、特定の質問に対する正確な回答を学習します。\n\n4. **転移学習**: 異なるタスクで学習した知識を、新しいタスクに適用します。例えば、一般的な会話スキルを身につけ、それを特定の分野の質問に適用します。\n\n5. **データの継続学習**: 時々、新たな情報を学習し、知識を更新します。ただし、新しい情報が入手可能になった時点での私の知識は限定的であり、最新の出来事や新たな研究については情報が古い可能性があります。\n\nこれらの方法を通じて、私は幅広いトピックに関する質問に答えられるよう設計されています。もちろん、常に学習し、改善を続けています。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 238, "outputTokens": 342, "totalTokens": 580, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-04T15:33:22.131000+00:00 2026/12/04/[$LATEST]58b31cdf351447e5beb33bf4defb62a6 REPORT RequestId: 92f4b1f4-1cd0-4a25-ae04-193b3901db69    Duration: 2259.36 ms    Billed Duration: 2260 ms       Memory Size: 128 MB     Max Memory Used: 90 MB
+2026-12-04T15:33:38.061000+00:00 2026/12/04/[$LATEST]58b31cdf351447e5beb33bf4defb62a6 Using model: us.amazon.nova-lite-v1:0
+2026-12-04T15:33:42.613000+00:00 2026/12/04/[$LATEST]58b31cdf351447e5beb33bf4defb62a6 Bedrock response: {"output": {"message": {"content": [{"text": "Terraform は、インフラストラクチャをコードとして記述し、バージョン管理、変更管理、自動化されたデプロイメントを可能にする Infrastructure as Code（IaC）ツールです。以下に、Terraformの設定と機能について概説します。\n\n### 1. インストールと設定\n\n#### インストール\nTerraformは様々なプラットフォーム（Linux、macOS、Windows）で利用可能です。公式ウェブサイトから最新バージョンをダウンロードし、インストールします。\n\n- **Linux**:\n  ```sh\n  curl -fsSL https://apt.releases.hashicorp.com/gpg | sudo apt-key add -\n  sudo apt-add-repository \"deb [arch=amd64] https://apt.releases.hashicorp.com $(lsb_release -cs) main\"\n  sudo apt-get update && sudo apt-get install terraform\n  ```\n\n- **macOS**:\n  ```sh\n  brew tap hashicorp/tap\n  brew install hashicorp/tap/terraform\n  ```\n\n- **Windows**: [Windows用インストーラ](https://www.terraform.io/downloads.html)からダウンロードしてインストールします。\n\n#### 設定\nインストール後、Terraformの設定は主に環境変数や設定ファイルを通じて行います。\n\n- **環境変数**:\n  - `TF_VAR_*`: 特定の変数を設定する際に使用。\n  - `TF_LOG`: Terraformのログレベルを設定（DEBUG, INFO, WARN, ERROR, FATAL）。\n  \n- **設定ファイル**:\n  - `.terraformrc`: TerraformのCLIの設定ファイル。\n  - `~/.terraform.d/credentials`: クラウドプロバイダの認証情報。\n\n### 2. 基本機能\n\n#### リソース\nTerraformはリソースブロックを使用して、インフラストラクチャを定義します。例えば、AWSのVPCを作成するためのTerraform設定は以下のようになります：\n\n```hcl\nprovider \"aws\" {\n  region = \"us-west-2\"\n}\n\nresource \"aws_vpc\" \"main\" {\n  cidr_block = \"10.0.0.0/16\"\n}\n```\n\n#### プロバイダ\nプロバイダはインフラストラクチャを管理するサービスを指定します。例"}], "role": "assistant"}}, "stopReason": "max_tokens", "usage": {"inputTokens": 590, "outputTokens": 512, "totalTokens": 1102, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-04T15:33:42.632000+00:00 2026/12/04/[$LATEST]58b31cdf351447e5beb33bf4defb62a6 REPORT RequestId: 18d97e1e-bbde-4428-a6fd-148291aa7670    Duration: 4570.99 ms    Billed Duration: 4571 ms       Memory Size: 128 MB     Max Memory Used: 90 MB
+```
 
 
 ### 発展2 の記録
 
 <!-- 発展2 まで進んだら書きます。plan やログは、必要な部分を貼り付けてかまいません（アカウント ID・メールアドレスは伏せます。plan は STEP 3 の手順 5 のコマンドの結果から貼ります）。 -->
 
+```plan
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+  ~ update in-place
+-/+ destroy and then create replacement
++/- create replacement and then destroy
+
+Terraform will perform the following actions:
+
+  # aws_api_gateway_deployment.chatbot must be replaced
++/- resource "aws_api_gateway_deployment" "chatbot" {
+      ~ created_date = "2026-12-03T14:11:13Z" -> (known after apply)
+      ~ id           = "o8oag8" -> (known after apply)
+      ~ triggers     = {
+          - "redeployment" = "d579cb466e434df66a196bdb<ACCOUNT_ID>9b70"
+        } -> (known after apply) # forces replacement
+        # (3 unchanged attributes hidden)
+    }
+
+  # aws_api_gateway_integration.chat_post will be updated in-place
+  ~ resource "aws_api_gateway_integration" "chat_post" {
+        id                      = "agi-2xoujofqvg-0ohw6k-POST"
+      ~ uri                     = "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:simplechat20261203-chat/invocations" -> (known after apply)
+        # (18 unchanged attributes hidden)
+    }
+
+  # aws_api_gateway_stage.prod will be updated in-place
+  ~ resource "aws_api_gateway_stage" "prod" {
+      ~ deployment_id         = "o8oag8" -> (known after apply)
+        id                    = "ags-2xoujofqvg-prod"
+        tags                  = {}
+        # (15 unchanged attributes hidden)
+    }
+
+  # aws_lambda_alias.live will be created
+  + resource "aws_lambda_alias" "live" {
+      + arn              = (known after apply)
+      + function_name    = "simplechat20261203-chat"
+      + function_version = (known after apply)
+      + id               = (known after apply)
+      + invoke_arn       = (known after apply)
+      + name             = "live"
+      + region           = "us-east-1"
+    }
+
+  # aws_lambda_function.chat will be updated in-place
+  ~ resource "aws_lambda_function" "chat" {
+        id                             = "simplechat20261203-chat"
+      ~ publish                        = false -> true
+      ~ qualified_arn                  = "arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:simplechat20261203-chat:$LATEST" -> (known after apply)
+      ~ qualified_invoke_arn           = "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:simplechat20261203-chat:$LATEST/invocations" -> (known after apply)
+        tags                           = {}
+      ~ version                        = "$LATEST" -> (known after apply)
+        # (28 unchanged attributes hidden)
+
+        # (4 unchanged blocks hidden)
+    }
+
+  # aws_lambda_permission.api_gateway must be replaced
+-/+ resource "aws_lambda_permission" "api_gateway" {
+      ~ id                  = "AllowAPIGatewayInvoke" -> (known after apply)
+      + qualifier           = "live" # forces replacement
+      + statement_id_prefix = (known after apply)
+        # (6 unchanged attributes hidden)
+    }
+
+Plan: 3 to add, 3 to change, 2 to destroy.
+```
+
+
 - 2-1 判断の基準（Green を出す前に決めたもの）：
+  - Criteria
+    - エラーが 0 件
+    - 応答時間が Blue の 2 倍を超えない
+  - Green が少ない時
+    - 3件未満なら呼び出しを追加する
 - 2-1 Green の変更：
 - 2-1 各段階の plan の最後の行（エイリアス化・カナリア・切り替え・切り戻し）：
+  - エイリアス化:
+    - Plan: 3 to add, 3 to change, 2 to destroy.
+      - Changes to Outputs:
+      -  + chat_lambda_latest_version = (known after apply)
+  - カナリア: 
+    - Plan: 0 to add, 2 to change, 0 to destroy.
+      - Changes to Outputs:
+      -  ~ chat_lambda_latest_version = "1" -> (known after apply)
+      - ~ model_id                   = "us.amazon.nova-lite-v1:0" -> "us.amazon.nova-micro-v1:0"
+  - 切り替え:
+    - Plan: 0 to add, 1 to change, 0 to destroy.
 - 2-1 カナリアの結果（バージョンごとの回数、ログで見た違い）：
+    - 合格
+      - エラーなし
+      - 応答時間
+
+| 集計 | Blue（26 件） | Green（4 件） | Green / Blue |
+|---|---|---|---|
+| 平均 | 773 ms | 1,045 ms | 1.35 倍 |
+| 中央値 | 667 ms | 520 ms | 0.78 倍 |
+| 最大 | 2,754 ms | 2,803 ms | 1.02 倍 |
+| コールドスタートを除く平均 | 694 ms（25 件） | 459 ms（3 件） | 0.66 倍 |
+
 - 2-1 切り替えたか、切り戻したか、その理由：
-- 2-1 切り戻しにかかった時間：
+  - 結果: 切り替えた
+  - 理由: 基準合格
+- 2-1 切り戻しにかかった時間： time { terraform plan -out=day7.tfplan && terraform apply day7.tfplan; }
+  - real    0m29.549s
+  - user    0m10.100s
+  - sys     0m1.970s
 - 2-1 Terraform を通さずに切り戻したときの plan と、どちらにそろえたか：
+  - plan は 1, 実働は 2 となった
+  - plan を実働に合わせ、apply しなおした
 - 2-2 使った AI と、指示（貼り付け）：
-- 2-2 ① デプロイの報告と、自分の判断：
+  - AI: Claude Code (Sonnet 5.5 Medium)
+  - 指示
+```
+simplechat の Lambda を、エイリアス live の重み付けで Blue/Green に切り替える作業を手伝ってください。
+作業するディレクトリは /workspaces/lecture-ai-engineering-2026/simplechat/terraform です。手順は /workspaces/lecture-ai-engineering-2026/lectures/07/problem.md の `#### 2-1：自分で切り替え・切り戻しをする` と同じです。
+
+Green の変更：index.py の maxTokens を 16 にする
+判断の基準： エラーが 0 件 かつ 応答時間が Blue の 2 倍を超えない かつ 回答が途中で切れない
+
+次のルールを必ず守ってください。
+- 次の 3 か所では作業を止めて報告し、私が「承認」と書くまで先に進まない
+  1. Green を出す terraform apply の前（plan の結果を報告する）
+  2. カナリアの確認のあと（バージョンごとの回数・エラー・応答時間を表にし、切り替えか切り戻しかを、理由とともに提案する）
+  3. 切り替え（または切り戻し）の terraform apply の前
+- terraform apply には、私が承認した plan のファイルだけを渡す。-auto-approve は使わない
+- terraform destroy、terraform state のコマンド、force-unlock、AWS の設定の変更はしない
+- 変更してよいファイルは terraform.tfvars と、Green の変更に必要なファイルだけ
+- アカウント ID・メールアドレス・トークンを報告に書かない
+- 分からないこと、想定と違うことがあれば、推測で進めずに止めて質問する
+```
+- 実施前に Claude が自発的に確認依頼してきたこと
+```
+確認したいこと
+手順では、発展2 の開始時の model_id は nova-lite です。今は 2-1 の Green だった nova-micro のままです。
+
+案 A（推奨）：model_id は nova-micro のままにして、バージョン 2 を Blue、maxTokens 16 を加えた新しいバージョンを Green にします。Green の変更は 1 か所だけになります。
+案 B：先に nova-lite の状態に戻してから始めます。戻すための apply が 1 回増え、その plan も承認が必要です。
+```
+  - 自分の判断
+    - 案Aで進めてください
+- 2-2 ① プランの報告と、自分の判断：
+  - カナリアテスト用設定のプランの報告
+```
+承認 ① の報告：Green を出す apply の前
+ここで停止します。apply はまだ実行していません。
+
+実行先と適用前の状態
+項目	結果
+AWS アカウント	terraform.tfvars の allowed_account_ids と一致（プロファイル lecture-practical-ai-engineering）
+エイリアス live	バージョン 2、振り分けなし
+バージョン 2（Blue）	モデルは nova-micro
+変更前の terraform plan	No changes.
+今回変えたファイル
+ファイル	変更
+index.py:263	maxTokens を 512 から 16 に変更
+terraform.tfvars:27	canary_weight を 0 から 0.1 に変更（コメントも更新）。stable_version = "2" と model_id はそのまま
+plan の結果
+Plan: 0 to add, 2 to change, 0 to destroy.（削除・置き換えはなし）
+
+リソース	操作	内容
+aws_lambda_function.chat	その場で更新	コードのハッシュ（source_code_hash）が変わり、新しいバージョンができる。環境変数などほかの設定は変わらない
+aws_lambda_alias.live	その場で更新	routing_config を追加。主な指し先は 2 のまま
+出力値 chat_lambda_latest_version も、2 から新しい番号に変わります。
+
+承認の前に知っておいてほしいこと
+振り分け先と割合は plan に値が出ません。 additional_version_weights は、新しいバージョン番号が未定のため (known after apply) です。コード上は「最新バージョンに 0.1」で、番号は 3 になる見込みです。適用後にエイリアスを読んで確かめます。
+適用すると、画面からの利用の約 10% が Green に流れます。 その回答は途中で切れる可能性が高いです。
+plan は day7.tfplan に保存しました。以前の同名ファイルは上書きしています。
+自分で確かめる場合は、simplechat/terraform で terraform show day7.tfplan を実行してください。出力にはアカウント ID が含まれます。
+
+承認後に行うこと
+terraform apply day7.tfplan を実行し、エイリアスの指し先と割合を確認する
+live を 30 回呼ぶ（Green が 3 回未満なら、さらに 30 回呼ぶ）
+バージョンごとに、回数、エラー、応答時間（コールドスタートを除く Duration）、ログの stopReason と回答の中身を確認する
+承認 ② の報告をして停止する
+適用してよければ「承認」と書いてください。
+```
+  - 自分の判断
+    - 承認
 - 2-2 ② カナリアの状況の報告と、自分の判断：
-- 2-2 ③ 切り替えの報告と、自分の判断：
+  - カナリアテストの報告
+```
+承認 ② の報告：カナリアの確認
+ここで停止します。提案は切り戻し（Green をやめて、全部をバージョン 2 にする）です。
+
+適用の結果
+0 added, 2 changed, 0 destroyed で、plan のとおりでした。新しいバージョン 3 ができ、エイリアス live は主がバージョン 2、バージョン 3 への振り分けが 0.1 です。
+
+バージョンごとの結果（live を Hello で 30 回呼び出し）
+項目	Blue（バージョン 2）	Green（バージョン 3）
+maxTokens	512	16
+モデル	nova-micro	nova-micro
+回数	26	4
+エラー（関数エラー・200 以外・ログのエラー行）	0	0
+応答時間の平均（コールドスタートを除く）	488 ms（25 件）	395 ms（3 件）
+応答時間の中央値（同上）	449 ms	376 ms
+応答時間の最小〜最大（同上）	364〜1212 ms	359〜449 ms
+コールドスタート（Duration + Init Duration）	2412 + 294 ms（1 件）	2340 + 367 ms（1 件）
+stopReason	end_turn 26 件	max_tokens 4 件
+出力トークン数	31〜55	4 件すべて 16
+Green の回答（4 件すべて途中で切れています）
+「Hello! How can I assist you today? Whether you have a question, need」（2 件）
+「Hello! How can I assist you today? Whether you have questions, need information」
+「Hello! How can I assist you today? If you have any questions or need」
+判断の基準との照合
+基準	結果	判定
+エラーが 0 件	0 件	合格
+応答時間が Blue の 2 倍を超えない	平均で約 0.81 倍	合格
+回答が途中で切れない	4 件中 4 件が切れた	不合格
+提案：切り戻し
+理由：3 つの基準をすべて満たす必要があり、「回答が途中で切れない」を満たしていません。
+エラー数と応答時間では見つからない不具合です。 Green はすべて 200・success: true で返り、応答は Blue より短めでした。出力が少ないので、速くても良くなったとは言えません。
+件数の限界：Green の応答時間は 3 件だけの比較です。ただし、切り戻しの理由は応答時間ではないので、追加の呼び出しは不要と考えます。
+今も利用の約 10% が Green に流れていて、途中で切れた回答が返る状態です。
+
+承認後に行うこと
+terraform.tfvars を canary_weight = 0 にする（stable_version = "2" はそのまま）
+terraform plan -out=day7.tfplan を実行する。想定は 0 to add, 1 to change, 0 to destroy（エイリアスの routing_config が消える）
+承認 ③ の報告をして停止する（apply はしません）
+切り戻しの後も、index.py は maxTokens 16 のままで、最新バージョンは 3 です。利用者には届きませんが、この状態で stable_version を外すと 16 の版が使われます。512 に戻すかどうかは、切り戻しの後に相談させてください。
+
+切り戻しの plan に進んでよければ「承認」と書いてください。
+```
+  - 自分の判断
+    - 承認
+- 2-2 ③ 切り戻しの報告と、自分の判断：
+  - 切り戻しのプランの報告
+```
+承認 ③ の報告：切り戻しの apply の前
+ここで停止します。切り戻しの apply はまだ実行していないので、今も約 10% は Green（バージョン 3）に流れています。
+
+変更したファイル
+terraform.tfvars:27 の canary_weight を 0.1 から 0 にしました（コメントも更新）。stable_version = "2" はそのままです。
+
+plan の結果
+Plan: 0 to add, 1 to change, 0 to destroy.（削除・置き換えはなし）
+
+リソース	操作	適用前	適用後
+aws_lambda_alias.live	その場で更新	主はバージョン 2、バージョン 3 へ 0.1	主はバージョン 2、振り分けなし
+Lambda 関数、API Gateway などは変わりません。
+実行先のアカウントは、plan の前にもう一度照合して一致しました。
+plan は day7.tfplan に保存しました（ハッシュの先頭は 0416b9d811e5）。
+承認後に行うこと
+plan ファイルのハッシュを確かめて、terraform apply day7.tfplan を実行する（かかった時間も測る）
+エイリアスに振り分けが残っていないことを確かめる
+live を 30 回呼び、すべてバージョン 2 で、エラーがなく、stopReason が max_tokens でないことを確かめる
+terraform plan が No changes. になることを確かめて、完了を報告する
+適用してよければ「承認」と書いてください。
+```
+  - 自分の判断
+    - 承認
+  - AIによる完了の報告
+```
+完了の報告：切り戻しは終わりました
+利用はすべてバージョン 2（Blue）に戻りました。
+
+適用の結果
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed. で、承認された plan ファイルを適用しました。
+エイリアス live はバージョン 2 を指し、振り分けはありません。
+apply 全体の所要時間は測れませんでした。 計算に使う bc コマンドがなかったためです。Terraform の表示では、エイリアスの変更は 1 秒で終わっています。
+切り戻し後の確認（live を 30 回呼び出し）
+項目	結果
+実行されたバージョン	30 回すべて 2
+エラー（関数エラー・200 以外・ログのエラー行）	0
+stopReason	end_turn 30 件（max_tokens は 0 件）
+出力トークン数	31〜57
+応答時間（コールドスタートを除く 28 件）	平均 551 ms、中央値 478 ms、365〜1573 ms
+コールドスタート（Duration + Init Duration）	2568 + 273 ms、3011 + 345 ms
+terraform plan	No changes.
+回答の中身は、30 件のうち先頭の 5 件を表示して確かめ、どれも文の最後まで返っていました。残りは stopReason で確認しています。
+```
+  - 追加のAIからの報告
+```
+作業中の私の誤り（answer.md に記録する場合の材料）
+最初の確認で、AWS にログインできていないのに、確認コマンドが「アカウントが一致」と表示しました。取得失敗のエラー文を照合していたためです。その場で報告し、失敗を失敗と判定する形に直してから確かめ直しました。
+apply の時間の計測は、上のとおり失敗しました。
+残っている状態と相談
+index.py:263 は maxTokens 16 のままで、最新バージョン 3 も 16 です。今は stable_version = "2" なので利用者には届きませんが、この指定を外したり 3 にしたりすると、途中で切れる版が使われます。
+
+案	内容	結果
+A（推奨）	512 に戻し、plan を確認してもらってから apply する	512 の新しいバージョンができ、live は 2 のまま。コードと AWS がそろう
+B	ファイルだけ 512 に戻し、apply しない	terraform plan に差分が残る
+C	16 のままにする	記録には残るが、誤って切り替える危険が残る
+どれにするか教えてください。A の apply も、「承認」をもらうまで実行しません。
+
+answer.md は、変更してよいファイルではないので編集していません。①〜③ の記録の下書きが必要なら、チャットに書き出します。
+```
+  - 自分の判断
+    - 「作業中の私の誤り」は重要ではないので無視
+    - 「残っている相談」は想定どおりの内容であり直後に削除するので「案Cのままで問題ありません。」と回答
 - 2-2 AI の誤り・ルールに反した動き、自分で行った 2-1 との違い：
+  - AI の誤り・ルールに反した動き
+    - 状況説明文に軽微な事実との差異がありそれを報告してきたが、指示したルールにはすべて従い、さらに、注意を要する点は自発的に説明してユーザーの行動選択を促す質問をしてきた
+  - 自分で行った 2-1 との違い
+    - 自分で行った 2-1 と違い、Claude Code を用いた 2-2 では、判断基準に沿った重要な情報の解釈とそれに基づく判断に意識を集中することができた。
 
 ## 片付け
 
 <!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
      期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
 
-- 片付けの状況：済 / 後で行う（予定の時期：　　）
-- `terraform destroy` の最後の行：
-- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
+- 片付けの状況：済
+- `terraform destroy` の最後の行： Destroy complete! Resources: 37 destroyed.
+- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：バケット simplechat-tfstate-000000000000-us-east-1 を削除しました。

@@ -7,6 +7,11 @@ from datetime import datetime, timedelta, timezone
 from botocore.config import Config
 from botocore.exceptions import ClientError
 
+import io
+import urllib.request
+import urllib.error
+
+
 
 # Lambda コンテキストからリージョンを抽出する関数
 def extract_region_from_arn(arn):
@@ -21,7 +26,21 @@ bedrock_client = None
 bedrock_region = None
 
 # モデルID
-MODEL_ID = os.environ.get("MODEL_ID", "us.amazon.nova-lite-v1:0")
+#MODEL_ID = os.environ.get("MODEL_ID", "us.amazon.nova-lite-v1:0")
+MODEL_ID = os.environ.get("MODEL_ID", "gemini-3.8-flash")
+
+# GEMINI API KEY
+GEMINI_SECRET_ID = os.environ.get("GEMINI_SECRET_ID", "simplechat/gemini-api-key")
+gemini_api_key = None
+
+def get_gemini_api_key():
+    # 初回だけ Secrets Manager から取得し、以降はキャッシュを使う
+    global gemini_api_key
+    if gemini_api_key is None:
+        client = boto3.client("secretsmanager")
+        gemini_api_key = client.get_secret_value(SecretId=GEMINI_SECRET_ID)["SecretString"]
+    return gemini_api_key
+
 
 # ------------------------------------------------------------
 # 共有の Bedrock への切り替え
@@ -48,41 +67,90 @@ def cannot_use_own_bedrock(error):
             or (code == "ThrottlingException" and "tokens per day" in message))
 
 
-def get_shared_bedrock_client():
-    # 共有のロールを引き受け、その一時的な認証情報で Bedrock のクライアントを作る。
-    # 認証情報は 1 時間で切れるので、残りが 5 分を切ったら作り直す
-    global shared_bedrock_client, shared_bedrock_expiration
-    now = datetime.now(timezone.utc)
-    if shared_bedrock_client is None or shared_bedrock_expiration - now < timedelta(minutes=5):
-        sts = boto3.client('sts', region_name=bedrock_region)
-        credentials = sts.assume_role(
-            RoleArn=SHARED_BEDROCK_ROLE_ARN,
-            RoleSessionName="simplechat-shared-bedrock"
-        )["Credentials"]
-        shared_bedrock_client = boto3.client(
-            'bedrock-runtime',
-            region_name=bedrock_region,
-            aws_access_key_id=credentials["AccessKeyId"],
-            aws_secret_access_key=credentials["SecretAccessKey"],
-            aws_session_token=credentials["SessionToken"]
-        )
-        shared_bedrock_expiration = credentials["Expiration"]
-    return shared_bedrock_client
+# def get_shared_bedrock_client():
+#     # 共有のロールを引き受け、その一時的な認証情報で Bedrock のクライアントを作る。
+#     # 認証情報は 1 時間で切れるので、残りが 5 分を切ったら作り直す
+#     global shared_bedrock_client, shared_bedrock_expiration
+#     now = datetime.now(timezone.utc)
+#     if shared_bedrock_client is None or shared_bedrock_expiration - now < timedelta(minutes=5):
+#         sts = boto3.client('sts', region_name=bedrock_region)
+#         credentials = sts.assume_role(
+#             RoleArn=SHARED_BEDROCK_ROLE_ARN,
+#             RoleSessionName="simplechat-shared-bedrock"
+#         )["Credentials"]
+#         shared_bedrock_client = boto3.client(
+#             'bedrock-runtime',
+#             region_name=bedrock_region,
+#             aws_access_key_id=credentials["AccessKeyId"],
+#             aws_secret_access_key=credentials["SecretAccessKey"],
+#             aws_session_token=credentials["SessionToken"]
+#         )
+#         shared_bedrock_expiration = credentials["Expiration"]
+#     return shared_bedrock_client
 
 
 def invoke_bedrock(**kwargs):
-    # まず自分のアカウントの Bedrock を呼び、使えないときだけ共有のほうに切り替える
-    global use_shared_bedrock
-    if not use_shared_bedrock:
-        try:
-            return bedrock_client.invoke_model(**kwargs)
-        except ClientError as error:
-            if not SHARED_BEDROCK_ROLE_ARN or not cannot_use_own_bedrock(error):
-                raise
-            print("This account cannot use Bedrock yet:", error.response["Error"]["Code"])
-            print("Switching to the shared Bedrock role (temporary, for lecture 7):", SHARED_BEDROCK_ROLE_ARN)
-            use_shared_bedrock = True
-    return get_shared_bedrock_client().invoke_model(**kwargs)
+    # Gemini 3.8 Flash 版
+    payload = json.loads(kwargs["body"])
+
+    gemini_payload = {
+        "contents": [
+            {
+                "role": "model" if m["role"] == "assistant" else "user",
+                "parts": m["content"],   # [{"text": ...}] は同じ形
+            }
+            for m in payload["messages"]
+        ],
+        "generationConfig": {
+            # 思考トークンも出力上限に含まれるので、512 より大きくする
+            "maxOutputTokens": 2048,
+            "thinkingConfig": {"thinkingLevel": "low"},
+        },
+    }
+
+    request = urllib.request.Request(
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{kwargs['modelId']}:generateContent",
+        data=json.dumps(gemini_payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": get_gemini_api_key(),
+        },
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(request, timeout=25) as res:
+            result = json.load(res)
+    except urllib.error.HTTPError as error:
+        # 原因（キーの誤り、レート制限など）をログに残す
+        print("Gemini API error:", error.code, error.read().decode("utf-8", "replace"))
+        raise
+
+    candidates = result.get("candidates") or [{}]
+    parts = candidates[0].get("content", {}).get("parts", [])
+    text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+    if not text:
+        print("Gemini returned no text:", json.dumps(result, ensure_ascii=False))
+        raise Exception("No response content from the model")
+
+    nova_like = {"output": {"message": {"content": [{"text": text}]}}}
+    return {"body": io.BytesIO(json.dumps(nova_like).encode("utf-8"))}
+
+
+# def invoke_bedrock(**kwargs):
+#     # まず自分のアカウントの Bedrock を呼び、使えないときだけ共有のほうに切り替える
+#     global use_shared_bedrock
+#     if not use_shared_bedrock:
+#         try:
+#             return bedrock_client.invoke_model(**kwargs)
+#         except ClientError as error:
+#             if not SHARED_BEDROCK_ROLE_ARN or not cannot_use_own_bedrock(error):
+#                 raise
+#             print("This account cannot use Bedrock yet:", error.response["Error"]["Code"])
+#             print("Switching to the shared Bedrock role (temporary, for lecture 7):", SHARED_BEDROCK_ROLE_ARN)
+#             use_shared_bedrock = True
+#     return get_shared_bedrock_client().invoke_model(**kwargs)
 
 # 1 回のリクエストで受け付ける量の上限（Bedrock の料金が増えすぎないようにする）
 MAX_MESSAGE_CHARS = 4000     # 1 つのメッセージの文字数

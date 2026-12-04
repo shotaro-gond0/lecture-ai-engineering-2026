@@ -97,7 +97,7 @@
 - AI ツールを使った箇所と、自分で確かめた範囲：
 - 気づき・疑問：
 
-## 基礎 の記録
+### 基礎 の記録
 
 - 動作
   - 時刻: 2026-12-03 23:04 (GMT) （最終時刻）
@@ -172,35 +172,76 @@
 
 - 月額試算	下の手順で計算した、推論の月額と、その前提
   - 月額試算:
-    - USD2,629.10 （無料枠なし）/ USD2,622.23（無料枠あり）
+    - USD 2,629.10
   - 前提:
     - ユーザー数: 10,000人
-    - 1人あたりの利用: 上記ログの6回のやり取りを1セットとし、1日10セット(60リクエスト)× 30日
-    - モデル: `us.amazon.nova-lite-v1:0`(オンデマンド、米国リージョンの単価)
+    - 1人あたりの利用: 上記ログの6回のやり取りを1セットとし、1日10セット(60リクエスト)× 30日 = 一ヶ月300セット
+    - モデル: us.amazon.nova-lite-v1:0 (オンデマンド、米国リージョンの単価)
     - Lambda: x86(仮定)、128 MB、米国リージョンの単価
     - プロンプトキャッシュなし(ログのキャッシュトークンは0)
     - 回答の長さ、会話履歴の増え方、応答時間はログと同じ
+    - 以下の追加コスト、ディスカウントなどは考慮しない（別計算が必要）
+      - API Gateway, CloudWatch Logs, データ転送、データ保存など
+      - 無料枠, 税金, リソース予約などによる割引
 
-| 役割 | AWS のサービス | 定義している Terraform のファイル |
-|---|---|---|
-| 画面の配信（CDN） | Amazon CloudFront | `simplechat/terraform/frontend_hosting.tf` |
-| 画面ファイルの保存 | Amazon S3 | `simplechat/terraform/frontend_hosting.tf`、`frontend_upload.tf` |
-| 利用者の認証 | Amazon Cognito | `simplechat/terraform/cognito.tf` |
-| API の入口 | Amazon API Gateway | `simplechat/terraform/api_gateway.tf` |
-| アプリの処理 | AWS Lambda（Python） | `simplechat/terraform/lambda.tf`、`simplechat/lambda/index.py` |
-| 回答の生成 | Amazon Bedrock（Amazon Nova Lite） | `simplechat/terraform/lambda.tf`（呼び出す権限とモデル ID） |
-| ログ | Amazon CloudWatch Logs | `simplechat/terraform/lambda.tf` |
+#### 上記ログの実測値
 
+| # | 時刻(UTC) | 入力トークン | 出力トークン | 合計 | Duration (ms) | Billed Duration (ms) |
+|--:|---|--:|--:|--:|--:|--:|
+| 1 | 23:00:09 | 3 | 197 | 200 | 3,603.64 | 3,997 |
+| 2 | 23:00:19 | 212 | 254 | 466 | 2,109.69 | 2,110 |
+| 3 | 23:00:49 | 480 | 313 | 793 | 3,507.92 | 3,508 |
+| 4 | 23:04:04 | 801 | 512 | 1,313 | 3,476.47 | 3,477 |
+| 5 | 23:04:14 | 1,322 | 512 | 1,834 | 3,992.27 | 3,993 |
+| 6 | 23:04:42 | 1,854 | 512 | 2,366 | 3,480.66 | 3,481 |
+| **合計** | | **4,672** | **2,300** | **6,972** | **20,170.65** | **20,566** |
 
+#### 月間使用量計算
 
-役割	AWS のサービス	定義している Terraform のファイル
-画面の配信（CDN）	Amazon CloudFront	simplechat/terraform/frontend_hosting.tf
-画面ファイルの保存	Amazon S3	simplechat/terraform/frontend_hosting.tf、frontend_upload.tf
-利用者の認証	Amazon Cognito	simplechat/terraform/cognito.tf
-API の入口	Amazon API Gateway	simplechat/terraform/api_gateway.tf
-アプリの処理	AWS Lambda（Python）	simplechat/terraform/lambda.tf、simplechat/lambda/index.py
-回答の生成	Amazon Bedrock（Amazon Nova Lite）	simplechat/terraform/lambda.tf（呼び出す権限とモデル ID）
-ログ	Amazon CloudWatch Logs	simplechat/terraform/lambda.tf
+| 項目 | 1人あたり(×300セット) | 1万人 |
+|---|--:|--:|
+| リクエスト数 | 1,800 | 18,000,000 |
+| 入力トークン | 1,401,600 | 14,016,000,000 |
+| 出力トークン | 690,000 | 6,900,000,000 |
+| Billed Duration (秒) | 6,169.8 | 61,698,000 |
+| Lambda GB秒 | 771.225 | 7,712,250 |
+
+#### 単価
+
+| 項目 | 単価 |
+|---|--:|
+| Nova Lite 入力 | $0.06 / 100万トークン |
+| Nova Lite 出力 | $0.24 / 100万トークン |
+| Lambda 実行時間(月60億GB秒まで) | $0.0000166667 / GB秒 |
+| Lambda リクエスト | $0.20 / 100万回 |
+| Lambda 無料枠 | 月100万リクエスト、40万GB秒 |
+
+#### Bedrock
+
+```
+入力: 14,016,000,000 / 1,000,000 × 0.06 =   840.96
+出力:  6,900,000,000 / 1,000,000 × 0.24 = 1,656.00
+小計                                      2,496.96
+```
+
+#### Lambda
+
+```
+GB秒:       61,698,000秒 × (128 / 1024)GB = 7,712,250 GB秒
+実行時間:   7,712,250 × 0.0000166667      = 128.54
+リクエスト: 18,000,000 / 1,000,000 × 0.20 =   3.60
+小計                                        132.14
+```
+
+#### 合計
+
+| 項目 | 価格 |
+|---|--:|
+| Nova Lite 入力 | $840.96 |
+| Nova Lite 出力 | $1,656.00 |
+| Lambda 実行時間 | $128.54 |
+| Lambda リクエスト | $3.60 |
+| **合計** | **$2,629.10** |
 
 
 
@@ -209,19 +250,297 @@ API の入口	Amazon API Gateway	simplechat/terraform/api_gateway.tf
 <!-- 実装まで進んだら書きます。 -->
 
 - 変更したところと理由：
+  - `terraform.tfvars` の `model_id` -> `us.amazon.nova-micro-v1:0`
+  - モデルの変更によるリソースの違いを見る
+    - appy 後、  terraform state list で表示されるリソースのリストは変化しない。 両方のモデルが許可されている。
+
+```
+terraform state show aws_iam_role_policy.chat_lambda_bedrock
+# aws_iam_role_policy.chat_lambda_bedrock:
+resource "aws_iam_role_policy" "chat_lambda_bedrock" {
+    id          = "simplechat20261203-chat-lambda-role:bedrock-invoke"
+    name        = "bedrock-invoke"
+    name_prefix = null
+    policy      = jsonencode(
+        {
+            Statement = [
+                {
+                    Action   = [
+                        "bedrock:InvokeModelWithResponseStream",
+                        "bedrock:InvokeModel",
+                    ]
+                    Effect   = "Allow"
+                    Resource = "*"
+                },
+                {
+                    Action   = "sts:AssumeRole"
+                    Effect   = "Allow"
+                    Resource = "arn:aws:iam::801829805030:role/simplechat-shared-bedrock"
+                },
+            ]
+            Version   = "2012-10-17"
+        }
+    )
+    role        = "simplechat20261203-chat-lambda-role"
+}
+```
+
 - plan の差分（最後の行と、変わるリソース）：
+    
+```
+Plan: 0 to add, 1 to change, 0 to destroy.Changes to Outputs:
+  ~ model_id                   = "us.amazon.nova-lite-v1:0" -> "us.amazon.nova-micro-v1:0"
+```
+```  
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+```
+
 - 変更の前後の結果（同じ質問での違い）：
+  - どちらも、「あなたは何ができますか」「あなたはどのように指示されていますか」「Terraformの設定と動作の概要を説明してください」の３つの質問を順に入力しようとしたが、MacのIME環境では、この入力プロンプトは変換終了時のEnter入力を入力終了として受け付けてしまうバグがあるため、「あなたは」で途切れた入力や「Terraformの」で途切れた入力をしてしまう状況を避けることができず、「前」ではその誤り入力回数が多かったためか、「後」（Nova Micro）は処理時間が約36%短く、入力トークンも約33%少なくなった。
+  - 
+
+``` 前（最後のクエリ「Terraformの設定と動作の概要を説明してください」への回答部分）
+2026-12-03T23:04:42.232000+00:00 2026/12/03/[$LATEST]9ebd548882594631b31b9d302772392d Using model: us.amazon.nova-lite-v1:0
+2026-12-03T23:04:45.704000+00:00 2026/12/03/[$LATEST]9ebd548882594631b31b9d302772392d Bedrock response: {"output": {"message": {"content": [{"text": "Terraform の設定ファイル構成と動作の概要を説明します。Terraform の基本的な設定ファイルは `.tf` 拡張子を持つファイルです。以下に、設定ファイルの構成と動作の概要を示します。\n\n### 設定ファイルの構成\n\n#### 1. **プロバイダー設定**\nプロバイダーは、インフラストラクチャを管理するサービスを指定します。以下は AWS プロバイダーの設定例です。\n\n```hcl\nprovider \"aws\" {\n  region = \"us-west-2\"\n}\n```\n\n#### 2. **リソース定義**\nリソースは、インフラストラクチャの構成要素を定義します。以下は AWS の VPC リソースの例です。\n\n```hcl\nresource \"aws_vpc\" \"main\" {\n  cidr_block = \"10.0.0.0/16\"\n  tags = {\n    Name = \"my-vpc\"\n  }\n}\n```\n\n#### 3. **変数定義**\n変数は、設定値を再利用可能にします。以下は変数の定義例です。\n\n```hcl\nvariable \"region\" {\n  default = \"us-west-2\"\n}\n```\n\n#### 4. **出力定義**\n出力は、Terraform がインフラストラクチャの作成後に返す値です。以下は出力の定義例です。\n\n```hcl\noutput \"vpc_id\" {\n  value = aws_vpc.main.id\n}\n```\n\n### 動作の概要\n\n#### 1. **初期化 (terraform init)**\nTerraform の設定ファイルが読み込まれ、必要なプラグインがインストールされます。\n\n```sh\nterraform init\n```\n\n#### 2. **計画 (terraform plan)**\nTerraform がインフラストラクチャの変更を計画し、変更内容を表示します。\n\n```sh\nterraform plan\n```\n\n#### 3. **適用 (terraform apply)**\n計画を実行し、インフラストラクチャを更新します。ユーザーに確認を求めます。\n\n```sh\nterraform apply\n```\n\n#### 4. **状態管理**\nTerraform は、変更を追跡し、状態ファイルを (`terraform.tfstate`)"}], "role": "assistant"}}, "stopReason": "max_tokens", "usage": {"inputTokens": 1854, "outputTokens": 512, "totalTokens": 2366, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-03T23:04:45.713000+00:00 2026/12/03/[$LATEST]9ebd548882594631b31b9d302772392d REPORT RequestId: bce5623a-d207-462c-8be5-bc2a7b2bfcff      Duration: 3480.66 ms    Billed Duration: 3481 ms        Memory Size: 128 MB     Max Memory Used: 90 MB
+```
+```後（最後のクエリ「Terraformの設定と動作の概要を説明してください」への回答部分）
+2026-12-04T12:43:49.824000+00:00 2026/12/04/[$LATEST]cffa68a84bd14ef28f00ceb41b5aaf45 Using model: us.amazon.nova-micro-v1:0
+2026-12-04T12:43:52.032000+00:00 2026/12/04/[$LATEST]cffa68a84bd14ef28f00ceb41b5aaf45 Bedrock response: {"output": {"message": {"content": [{"text": "Terraformの設定ファイル（通常は`.tf`ファイル）は、Terraformがリソースをどのように管理し、展開するかを定義する重要なファイルです。Terraformの動作の概要と設定ファイルの構成要素を以下に説明します。\n\n### Terraformの動作の概要\n\nTerraformは、インフラストラクをコードとして管理するツールです。Terraformを使用して、リソース（例：AWSのEC2インスタンス、GCPのVMインスタンス、Azureのサーバー）の配置や管理を行います。Terraformの主な動作ステップは以下の通りです：\n\n1. **初期化（Initialize）**: Terraformの設定を初期化し、必要に応じてプロバイダーのキャッシュをダウンロードします。\n2. **プラン（Plan）**: 変更を提案し、適用するとどうなるかを示します。この段階では、変更の影響を評価します。\n3. **適用（Apply）**: プランで提案された変更を適用します。\n4. **破棄（Destroy）**: 配置されたリソースを削除します。\n\n### Terraformの設定ファイルの構成要素\n\nTerraformの設定ファイルには主に以下の要素が含まれます：\n\n1. **プロバイダー（Provider）**: リソースを管理するプロバイダーを定義します。例えば、AWS、GCP、Azureなどがあります。\n\n   ```hcl\n   provider \"aws\" {\n     region = \"us-west-2\"\n   }\n   ```\n\n2. **リソース（Resource）**: 管理するリソースを定義します。例えば、EC2インスタンス、S3バケット、ネットワークインターフェースなどがあります。\n\n   ```hcl\n   resource \"aws_instance\" \"example\" {\n     ami           = \"ami-0c55b159cbfafe1f0\"\n     instance_type = \"t2.micro\"\n   }\n   ```\n\n3. **データソース（DataSource）**: 外部データを取得するために使用します。リソースとは異なり、変更を適用するものではありません。\n\n   ```hcl\n   data \"aws_ami\" \"latest_amazon_linux\" {\n     most_recent = true\n     filter {\n       name   = \"name\"\n       values = [\"amzn2-ami-hvm-2.0.*\"]\n     }\n   }\n   ```\n\n4. **アウト"}], "role": "assistant"}}, "stopReason": "max_tokens", "usage": {"inputTokens": 1236, "outputTokens": 512, "totalTokens": 1748, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-04T12:43:52.035000+00:00 2026/12/04/[$LATEST]cffa68a84bd14ef28f00ceb41b5aaf45 REPORT RequestId: d498c0bd-024e-4887-8a03-5579595e999b    Duration: 2210.39 ms    Billed Duration: 2211 ms       Memory Size: 128 MB     Max Memory Used: 90 MB
+```
+
+#### メトリクス
+
+| 項目 | 前 | 後 | 差（後−前） |
+|---|---|---|---|
+| モデル | `us.amazon.nova-lite-v1:0` | `us.amazon.nova-micro-v1:0` | Lite → Micro |
+| 実行時刻（JST） | 12/4 08:04 | 12/4 21:43 | − |
+| Lambda Duration | 3,480.66 ms | 2,210.39 ms | −1,270 ms（−36.5%） |
+| Billed Duration | 3,481 ms | 2,211 ms | −1,270 ms（−36.5%） |
+| モデル呼び出し時間（ログ時刻差） | 約3.47秒 | 約2.21秒 | −1.26秒 |
+| 入力トークン | 1,854 | 1,236 | −618（−33.3%） |
+| 出力トークン | 512 | 512 | 同じ |
+| 合計トークン | 2,366 | 1,748 | −618（−26.1%） |
+| 出力速度（概算） | 約147 tok/s | 約232 tok/s | 約1.6倍 |
+| stopReason | `max_tokens` | `max_tokens` | 同じ |
+| Memory Size / Max Used | 128 / 90 MB | 128 / 90 MB | 同じ |
+| キャッシュ読み書き | 0 / 0 | 0 / 0 | 同じ |
+
 - 戻し方と、戻した結果：
+  - 戻し方:
+    1. terraform.tfvars の model_id 値を戻す "us.amazon.nova-micro-v1:0" -> "us.amazon.nova-lite-v1:0"
+    2. terraform apply day7.tfplan
+
+```
+aws_lambda_function.chat: Modifying... [id=simplechat20261203-chat]
+aws_lambda_function.chat: Modifications complete after 7s [id=simplechat20261203-chat]
+Releasing state lock. This may take a few moments...
+
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+
+Outputs:
+
+...(省略)
+model_id = "us.amazon.nova-lite-v1:0"
+...(省略)
+
+```
+
 
 ### 発展1 の記録
 
 <!-- 発展1 まで進んだら書きます。API キーは書きません。 -->
 
-- 接続先と、使ったモデル：
+- 接続先と、使ったモデル： Google APIサービス、 Gemini 3.8 Flash
 - API の仕様（認証・リクエストとレスポンスの形）：
+```python
+request = urllib.request.Request(
+    "https://generativelanguage.googleapis.com/v1beta/models/"
+    f"{kwargs['modelId']}:generateContent",
+    data=json.dumps(gemini_payload).encode("utf-8"),
+    headers={
+        "Content-Type": "application/json",
+        "x-goog-api-key": get_gemini_api_key(),
+    },
+    method="POST",
+)
+```
+```json
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "桃から生まれた桃太郎が、犬・猿・キジを仲間にして鬼ヶ島へ行き、見事鬼を退治して宝物を持って村へ帰りました。",
+            "thoughtSignature": "EqQBCqEBAVjVB3ucZ2GXEiz0EMehPPYHw0Sy1NBiJ2P9f9HD0Y+qbJsJsrpnHAw4oNO30Jk/hRgbhD6A2SMPt2MweHs/hjg/3RGobXBeFIDW5mWmGnbEsw46Le9Kvzf1V5lJ/bxsvd5oZu1eIvz1gctJcCA6Uv9LnvZhPujXYz4ZqJk1NyHDjUURY09ns2bosu3ieHwnd0kdMUgrpistNrVqwBGdAEE="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 9,
+    "candidatesTokenCount": 38,
+    "totalTokenCount": 47,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 9
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "NsUSa5CrF_b-jNAPnP_NcA"
+}
+```
 - API キーの渡し方：
+  1. Codespaces の Secret "GEMINI_API_KEY"
+  2. AWS Secrets Manager (simplechat/gemini-api-key)
+  3. Terraform が AWS Secret Manager のリソースと Lambda の読み取り権限を設定 
+  4. Lambda が Terraform で設定された権限により値を取得
 - 観測した失敗と、その原因・修正の根拠：
+  - なし
 - 動作の結果（Lambda のログなど）：
+
+```プラン
+data.archive_file.chat_lambda: Reading...
+data.archive_file.chat_lambda: Read complete after 0s [id=f4fb7bcd95e8b2e9cc0f8fd201d3a349ca6387da]
+data.aws_iam_policy_document.chat_lambda_bedrock: Reading...
+aws_cloudwatch_log_group.chat_lambda: Refreshing state... [id=/aws/lambda/simplechat20261203-chat]
+data.aws_secretsmanager_secret.gemini_api_key: Reading...
+data.aws_cloudfront_response_headers_policy.security_headers: Reading...
+data.aws_caller_identity.current: Reading...
+data.aws_cloudfront_cache_policy.caching_optimized: Reading...
+data.aws_iam_policy_document.lambda_assume_role: Reading...
+aws_cognito_user_pool.chatbot: Refreshing state... [id=us-east-1_cJZlhA6Eq]
+aws_s3_bucket.website: Refreshing state... [id=simplechat20261203-web-df8c28c2ded80e6f496e3be21b]
+data.aws_iam_policy_document.lambda_assume_role: Read complete after 0s [id=2690255455]
+data.aws_region.current: Reading...
+data.aws_iam_policy_document.chat_lambda_bedrock: Read complete after 0s [id=2339839421]
+aws_api_gateway_rest_api.chatbot: Refreshing state... [id=2xoujofqvg]
+data.aws_region.current: Read complete after 0s [id=us-east-1]
+aws_iam_role.chat_lambda: Refreshing state... [id=simplechat20261203-chat-lambda-role]
+data.aws_caller_identity.current: Read complete after 0s [id=457200661979]
+aws_cloudfront_origin_access_control.website: Refreshing state... [id=E1Q64NEXGKHQ8B]
+data.aws_secretsmanager_secret.gemini_api_key: Read complete after 1s [id=arn:aws:secretsmanager:us-east-1:457200661979:secret:simplechat/gemini-api-key-SfnxIn]
+data.aws_iam_policy_document.chat_lambda_gemini_secret: Reading...
+data.aws_iam_policy_document.chat_lambda_gemini_secret: Read complete after 0s [id=2819171648]
+aws_api_gateway_resource.chat: Refreshing state... [id=0ohw6k]
+aws_api_gateway_gateway_response.cors["DEFAULT_4XX"]: Refreshing state... [id=aggr-2xoujofqvg-DEFAULT_4XX]
+aws_api_gateway_gateway_response.cors["DEFAULT_5XX"]: Refreshing state... [id=aggr-2xoujofqvg-DEFAULT_5XX]
+data.aws_cloudfront_response_headers_policy.security_headers: Read complete after 1s [id=67f7725c-6f97-4210-82d7-5512b31e9d03]
+data.aws_cloudfront_cache_policy.caching_optimized: Read complete after 1s [id=658327ea-f89d-4fab-a63d-7e88639e58f6]
+aws_cognito_user.allowed[0]: Refreshing state... [id=us-east-1_cJZlhA6Eq/shotaro.gondo@gmail.com]
+aws_api_gateway_authorizer.cognito: Refreshing state... [id=5m8g7g]
+aws_cognito_user_pool_client.chatbot: Refreshing state... [id=5vn27hadu9jmrtr2jckvdegjg4]
+aws_api_gateway_method.options["chat"]: Refreshing state... [id=agm-2xoujofqvg-0ohw6k-OPTIONS]
+aws_api_gateway_method.options["root"]: Refreshing state... [id=agm-2xoujofqvg-dvex883a93-OPTIONS]
+aws_api_gateway_method.chat_post: Refreshing state... [id=agm-2xoujofqvg-0ohw6k-POST]
+aws_api_gateway_method_response.options["chat"]: Refreshing state... [id=agmr-2xoujofqvg-0ohw6k-OPTIONS-204]
+aws_api_gateway_method_response.options["root"]: Refreshing state... [id=agmr-2xoujofqvg-dvex883a93-OPTIONS-204]
+aws_api_gateway_integration.options["root"]: Refreshing state... [id=agi-2xoujofqvg-dvex883a93-OPTIONS]
+aws_api_gateway_integration.options["chat"]: Refreshing state... [id=agi-2xoujofqvg-0ohw6k-OPTIONS]
+aws_iam_role_policy_attachment.chat_lambda_basic: Refreshing state... [id=simplechat20261203-chat-lambda-role/arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole]
+aws_iam_role_policy.chat_lambda_bedrock: Refreshing state... [id=simplechat20261203-chat-lambda-role:bedrock-invoke]
+aws_api_gateway_integration_response.options["chat"]: Refreshing state... [id=agir-2xoujofqvg-0ohw6k-OPTIONS-204]
+aws_api_gateway_integration_response.options["root"]: Refreshing state... [id=agir-2xoujofqvg-dvex883a93-OPTIONS-204]
+aws_lambda_function.chat: Refreshing state... [id=simplechat20261203-chat]
+aws_lambda_permission.api_gateway: Refreshing state... [id=AllowAPIGatewayInvoke]
+aws_api_gateway_integration.chat_post: Refreshing state... [id=agi-2xoujofqvg-0ohw6k-POST]
+aws_api_gateway_deployment.chatbot: Refreshing state... [id=o8oag8]
+aws_api_gateway_stage.prod: Refreshing state... [id=ags-2xoujofqvg-prod]
+aws_s3_bucket_public_access_block.website: Refreshing state... [id=simplechat20261203-web-df8c28c2ded80e6f496e3be21b]
+aws_s3_object.frontend["assets/index-Y9S7VBKr.js"]: Refreshing state... [id=simplechat20261203-web-df8c28c2ded80e6f496e3be21b/assets/index-Y9S7VBKr.js]
+aws_s3_object.index_html: Refreshing state... [id=simplechat20261203-web-df8c28c2ded80e6f496e3be21b/index.html]
+aws_s3_bucket_cors_configuration.website: Refreshing state... [id=simplechat20261203-web-df8c28c2ded80e6f496e3be21b]
+aws_s3_object.config_js: Refreshing state... [id=simplechat20261203-web-df8c28c2ded80e6f496e3be21b/config.js]
+aws_s3_object.frontend["assets/index-CcxwEGk7.css"]: Refreshing state... [id=simplechat20261203-web-df8c28c2ded80e6f496e3be21b/assets/index-CcxwEGk7.css]
+aws_cloudfront_distribution.website: Refreshing state... [id=E2YSBZT6HWLY0C]
+data.aws_iam_policy_document.website_bucket: Reading...
+data.aws_iam_policy_document.website_bucket: Read complete after 0s [id=1764685939]
+aws_s3_bucket_policy.website: Refreshing state... [id=simplechat20261203-web-df8c28c2ded80e6f496e3be21b]
+
+Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the
+following symbols:
+  + create
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # aws_iam_role_policy.chat_lambda_gemini_secret will be created
+  + resource "aws_iam_role_policy" "chat_lambda_gemini_secret" {
+      + id          = (known after apply)
+      + name        = "gemini-secret-read"
+      + name_prefix = (known after apply)
+      + policy      = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action   = "secretsmanager:GetSecretValue"
+                      + Effect   = "Allow"
+                      + Resource = "arn:aws:secretsmanager:us-east-1:457200661979:secret:simplechat/gemini-api-key-SfnxIn"
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + role        = "simplechat20261203-chat-lambda-role"
+    }
+
+  # aws_lambda_function.chat will be updated in-place
+  ~ resource "aws_lambda_function" "chat" {
+        id                             = "simplechat20261203-chat"
+      ~ last_modified                  = "2026-12-04T13:34:19.000+0000" -> (known after apply)
+      ~ source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM=" -> "oqJqx0rtk1P7Sw9z999672PR3ybqhbpcA1ufyOmXg8w="
+        tags                           = {}
+        # (30 unchanged attributes hidden)
+
+      ~ environment {
+          ~ variables = {
+              + "GEMINI_SECRET_ID"        = "arn:aws:secretsmanager:us-east-1:457200661979:secret:simplechat/gemini-api-key-SfnxIn"
+              ~ "MODEL_ID"                = "us.amazon.nova-lite-v1:0" -> "gemini-3.8-flash"
+                # (1 unchanged element hidden)
+            }
+        }
+
+        # (3 unchanged blocks hidden)
+    }
+
+Plan: 1 to add, 1 to change, 0 to destroy.
+
+Changes to Outputs:
+  ~ model_id                   = "us.amazon.nova-lite-v1:0" -> "gemini-3.8-flash"
+
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+Saved the plan to: day7.tfplan
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "day7.tfplan"
+Releasing state lock. This may take a few moments...
+```
+```apply
+Apply complete! Resources: 1 added, 1 changed, 0 destroyed.
+
+Outputs:
+
+...（省略）
+model_id = "gemini-3.8-flash"
+...（省略）
+
+```
+```ログ
+2026-12-04T15:06:03.121000+00:00 2026/12/04/[$LATEST]39a07588d959478b8542359c30701b57 Using model: gemini-3.8-flash
+2026-12-04T15:06:14.431000+00:00 2026/12/04/[$LATEST]39a07588d959478b8542359c30701b57 Bedrock response: {"output": {"message": {"content": [{"text": "Terraform（テラフォーム）は、HashiCorp社が開発した**IaC（Infrastructure as Code：コードによるインフラ構成管理）**を実現するためのオープンソースツールです。\n\nAWS、Google Cloud、Azureなどのクラウド環境や、GitHub、DatadogといったSaaSのリソースを、設定ファイル（コード）として定義し、自動で作成・変更・削除できます。\n\nTerraformの「設定方法」と「動作の仕組み」について、分かりやすく解説します。\n\n---\n\n### 1. Terraformの設定（コードの書き方）\n\nTerraformの設定は、主に **HCL（HashiCorp Configuration Language）** という専用の言語で記述し、拡張子は `.tf` となります。\n\n主に以下の要素で構成されます。\n\n#### ① プロバイダー設定（Provider）\nどのプラットフォーム（AWS、GCPなど）を操作するかを宣言します。\n```hcl\n# AWSをプロバイダーとして指定し、東京リージョンを使う設定\nprovider \"aws\" {\n  region = \"ap-northeast-1\"\n}\n```\n\n#### ② リソース定義（Resource）\n具体的に「何を作るか」を宣言します（仮想マシン、ネットワーク、ストレージなど）。\n```hcl\n# AWSにEC2インスタンス（仮想サーバー）を1台作成する設定\nresource \"aws_instance\" \"my_server\" {\n  ami           = \"ami-0abcdef1234567890\" # OSのイメージID\n  instance_type = \"t2.micro\"              # マシンスペック\n\n  tags = {\n    Name = \"MyFirstServer\"\n  }\n}\n```\n\n#### ③ 変数・出力設定（Variables / Outputs）\nコードの再利用性を高めるための入力値（変数）や、作成後に確認したい情報（サーバーのIPアドレスなど）を定義します。\n```hcl\noutput \"server_ip\" {\n  value = aws_instance.my_server.public_ip\n}\n```\n\n---\n\n### 2. Terraformの動作の仕組み\n\nTerraformの動作は**「宣言的（Declarative）」**アプローチを採用しています。「どうやって作るか（手順）」ではなく、**「どうあるべきか（最終状態）」**をコードに書き、Terraformがその状態になるように自動で差分を計算して適用します。\n\n#### コアとなる「State（状態ファイル）」\nTerraformを理解する上で最も重要なのが **`terraform.tfstate`（ステートファイル）** です。\n* Terraformは、実際にクラウド上に作ったリソースのIDや設定情報をこのファイルに記録します。\n* 「コード（あるべき姿）」と「クラウドの現状」を比較するための**台帳**のような役割を果たします。\n\n---\n\n### 3. 基本的な操作の流れ（ワークフロー）\n\nTerraformを動かす際は、基本的に以下の**4つのコマンド**を順番に実行します。\n\n```text\n[コードを書く] \n     ↓\n1. terraform init  （初期化・準備）\n     ↓\n2. terraform plan  （実行計画の確認・シミュレーション）\n     ↓\n3. terraform apply （実際にリソースを作成・反映）\n     ↓\n(4. terraform destroy) （不要になったら一括削除）\n```\n\n1. **`terraform init`（初期化）**\n   * カレントディレクトリの `.tf` ファイルを読み込み、必要なプラグイン（AWSを操作するためのモジュールなど）をインターネットからダウンロードして作業環境を整えます。\n2. **`terraform plan`（計画）**\n   * 「現在のクラウドの状態」と「書いたコード」を比較し、**何が作成され、何が変更され、何が削除されるか**を画面にシミュレーション表示します（Dry-Run）。実際のリソースにはまだ何も変更を加えません。\n3. **`terraform apply`（適用）**\n   * `plan` の結果に問題がなければ実行します。TerraformがクラウドのAPIを呼び出し、実際にサーバーなどを構築します。完了後、ステートファイルが更新されます。\n4. **`terraform destroy`（破棄）**\n   * コードで作成したすべてのリソースをクラウド上から一括で削除します（検証環境をリセットする際などに便利です）。\n\n---\n\n### まとめ：Terraformを使うメリット\n\n* **再現性:** 開発環境と同じ構成の本番環境を、コードを流用するだけで一瞬で作れる。\n* **履歴管理:** インフラの構成をGitなどでバージョン管理できる（「誰が」「いつ」「何を」変更したか追跡可能）。\n* **事故防止:** `terraform plan` で適用前に影響範囲を確実に確認できる。"}]}}}
+2026-12-04T15:06:14.443000+00:00 2026/12/04/[$LATEST]39a07588d959478b8542359c30701b57 REPORT RequestId: 914d4a21-a8da-4dea-9e3c-393456f2b0db    Duration: 11336.91 ms   Billed Duration: 11337 ms      Memory Size: 128 MB     Max Memory Used: 93 MB
+```
+
 - 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
 
 ### 発展2 の記録

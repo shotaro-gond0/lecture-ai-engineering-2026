@@ -97,6 +97,113 @@
 - AI ツールを使った箇所と、自分で確かめた範囲：
 - 気づき・疑問：
 
+## 基礎 の記録
+
+- 動作
+  - 時刻: 2026-12-03 23:04 (GMT) （最終時刻）
+  - 使ったモデル: us.amazon.nova-lite-v1:0
+  - トークン数: {"inputTokens": 1854, "outputTokens": 512, "totalTokens": 2366, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0} （最終クエリへの回答分）
+  - 実行時間: 3480.66 ms
+- 公開範囲
+  -誰が使えるか。ログインしないと何ができないか
+    - 画面の URL
+      - 誰でも表示できる（未ログインユーザーはサインイン画面）
+    - API:
+      - 認証されたクエリのみ
+        - https://2xoujofqvg.execute-api.us-east-1.amazonaws.com/prod/
+        - {"message":"Missing Authentication Token"}
+    - サインアップ
+      - 指定したメールアドレスのみ
+        - それ以外の場合、Codeが送付されない
+- 構成	「演習で作るアプリ」の表の役割が、どのリソースにあたるか
+  - （terraform state list で一覧を表示できます）
+    - 画面の配信（CDN） | Amazon CloudFront
+      - data.aws_cloudfront_cache_policy.caching_optimized
+      - data.aws_cloudfront_response_headers_policy.security_headers
+      - aws_cloudfront_distribution.website
+      - aws_cloudfront_origin_access_control.website
+    - 画面ファイルの保存 | Amazon S3
+      - data.aws_iam_policy_document.website_bucket
+      - aws_s3_bucket.website
+      - aws_s3_bucket_cors_configuration.website
+      - aws_s3_bucket_policy.website
+      - aws_s3_bucket_public_access_block.website
+      - aws_s3_object.config_js
+      - aws_s3_object.frontend["assets/index-CcxwEGk7.css"]
+      - aws_s3_object.frontend["assets/index-Y9S7VBKr.js"]
+      - aws_s3_object.index_html
+    - 利用者の認証 | Amazon Cognito （及び認可）
+      - aws_cognito_user.allowed[0]
+      - aws_cognito_user_pool.chatbot
+      - aws_cognito_user_pool_client.chatbot
+    - API の入口 | Amazon API Gateway
+      - aws_api_gateway_rest_api.chatbot
+      - aws_api_gateway_resource.chat
+      - aws_api_gateway_authorizer.cognito
+      - aws_api_gateway_method.chat_post
+      - aws_api_gateway_integration.chat_post
+      - aws_api_gateway_method.options["chat"]
+      - aws_api_gateway_method.options["root"]
+      - aws_api_gateway_method_response.options["chat"]
+      - aws_api_gateway_method_response.options["root"]
+      - aws_api_gateway_integration.options["chat"]
+      - aws_api_gateway_integration.options["root"]
+      - aws_api_gateway_integration_response.options["chat"]
+      - aws_api_gateway_integration_response.options["root"]
+      - aws_api_gateway_gateway_response.cors["DEFAULT_4XX"]
+      - aws_api_gateway_gateway_response.cors["DEFAULT_5XX"]
+      - aws_api_gateway_deployment.chatbot
+      - aws_api_gateway_stage.prod
+    - アプリの処理 | AWS Lambda（Python）
+    data.archive_file.chat_lambda
+      - data.aws_iam_policy_document.lambda_assume_role
+      - aws_iam_role.chat_lambda
+      - aws_lambda_function.chat
+      - aws_lambda_permission.api_gateway
+    - 回答の生成 | Amazon Bedrock（Amazon Nova Lite）
+      - data.aws_iam_policy_document.chat_lambda_bedrock
+      - aws_iam_role_policy.chat_lambda_bedrock
+    - ログ | Amazon CloudWatch Logs
+      - aws_cloudwatch_log_group.chat_lambda
+      - aws_iam_role_policy_attachment.chat_lambda_basic
+    - 共通
+      - data.aws_caller_identity.current
+      - data.aws_region.current
+
+- 月額試算	下の手順で計算した、推論の月額と、その前提
+  - 月額試算:
+    - USD2,629.10 （無料枠なし）/ USD2,622.23（無料枠あり）
+  - 前提:
+    - ユーザー数: 10,000人
+    - 1人あたりの利用: 上記ログの6回のやり取りを1セットとし、1日10セット(60リクエスト)× 30日
+    - モデル: `us.amazon.nova-lite-v1:0`(オンデマンド、米国リージョンの単価)
+    - Lambda: x86(仮定)、128 MB、米国リージョンの単価
+    - プロンプトキャッシュなし(ログのキャッシュトークンは0)
+    - 回答の長さ、会話履歴の増え方、応答時間はログと同じ
+
+| 役割 | AWS のサービス | 定義している Terraform のファイル |
+|---|---|---|
+| 画面の配信（CDN） | Amazon CloudFront | `simplechat/terraform/frontend_hosting.tf` |
+| 画面ファイルの保存 | Amazon S3 | `simplechat/terraform/frontend_hosting.tf`、`frontend_upload.tf` |
+| 利用者の認証 | Amazon Cognito | `simplechat/terraform/cognito.tf` |
+| API の入口 | Amazon API Gateway | `simplechat/terraform/api_gateway.tf` |
+| アプリの処理 | AWS Lambda（Python） | `simplechat/terraform/lambda.tf`、`simplechat/lambda/index.py` |
+| 回答の生成 | Amazon Bedrock（Amazon Nova Lite） | `simplechat/terraform/lambda.tf`（呼び出す権限とモデル ID） |
+| ログ | Amazon CloudWatch Logs | `simplechat/terraform/lambda.tf` |
+
+
+
+役割	AWS のサービス	定義している Terraform のファイル
+画面の配信（CDN）	Amazon CloudFront	simplechat/terraform/frontend_hosting.tf
+画面ファイルの保存	Amazon S3	simplechat/terraform/frontend_hosting.tf、frontend_upload.tf
+利用者の認証	Amazon Cognito	simplechat/terraform/cognito.tf
+API の入口	Amazon API Gateway	simplechat/terraform/api_gateway.tf
+アプリの処理	AWS Lambda（Python）	simplechat/terraform/lambda.tf、simplechat/lambda/index.py
+回答の生成	Amazon Bedrock（Amazon Nova Lite）	simplechat/terraform/lambda.tf（呼び出す権限とモデル ID）
+ログ	Amazon CloudWatch Logs	simplechat/terraform/lambda.tf
+
+
+
 ### 実装 の記録
 
 <!-- 実装まで進んだら書きます。 -->

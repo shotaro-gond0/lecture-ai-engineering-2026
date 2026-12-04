@@ -7,6 +7,11 @@ from datetime import datetime, timedelta, timezone
 from botocore.config import Config
 from botocore.exceptions import ClientError
 
+# import io
+# import urllib.request
+# import urllib.error
+
+
 
 # Lambda コンテキストからリージョンを抽出する関数
 def extract_region_from_arn(arn):
@@ -22,6 +27,20 @@ bedrock_region = None
 
 # モデルID
 MODEL_ID = os.environ.get("MODEL_ID", "us.amazon.nova-lite-v1:0")
+# MODEL_ID = os.environ.get("MODEL_ID", "gemini-3.8-flash")
+
+# # GEMINI API KEY
+# GEMINI_SECRET_ID = os.environ.get("GEMINI_SECRET_ID", "simplechat/gemini-api-key")
+# gemini_api_key = None
+
+# def get_gemini_api_key():
+#     # 初回だけ Secrets Manager から取得し、以降はキャッシュを使う
+#     global gemini_api_key
+#     if gemini_api_key is None:
+#         client = boto3.client("secretsmanager")
+#         gemini_api_key = client.get_secret_value(SecretId=GEMINI_SECRET_ID)["SecretString"]
+#     return gemini_api_key
+
 
 # ------------------------------------------------------------
 # 共有の Bedrock への切り替え
@@ -68,6 +87,55 @@ def get_shared_bedrock_client():
         )
         shared_bedrock_expiration = credentials["Expiration"]
     return shared_bedrock_client
+
+
+# def invoke_bedrock(**kwargs):
+#     # Gemini 3.8 Flash 版
+#     payload = json.loads(kwargs["body"])
+
+#     gemini_payload = {
+#         "contents": [
+#             {
+#                 "role": "model" if m["role"] == "assistant" else "user",
+#                 "parts": m["content"],   # [{"text": ...}] は同じ形
+#             }
+#             for m in payload["messages"]
+#         ],
+#         "generationConfig": {
+#             # 思考トークンも出力上限に含まれるので、512 より大きくする
+#             "maxOutputTokens": 2048,
+#             "thinkingConfig": {"thinkingLevel": "low"},
+#         },
+#     }
+
+#     request = urllib.request.Request(
+#         "https://generativelanguage.googleapis.com/v1beta/models/"
+#         f"{kwargs['modelId']}:generateContent",
+#         data=json.dumps(gemini_payload).encode("utf-8"),
+#         headers={
+#             "Content-Type": "application/json",
+#             "x-goog-api-key": get_gemini_api_key(),
+#         },
+#         method="POST",
+#     )
+
+#     try:
+#         with urllib.request.urlopen(request, timeout=25) as res:
+#             result = json.load(res)
+#     except urllib.error.HTTPError as error:
+#         # 原因（キーの誤り、レート制限など）をログに残す
+#         print("Gemini API error:", error.code, error.read().decode("utf-8", "replace"))
+#         raise
+
+#     candidates = result.get("candidates") or [{}]
+#     parts = candidates[0].get("content", {}).get("parts", [])
+#     text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+#     if not text:
+#         print("Gemini returned no text:", json.dumps(result, ensure_ascii=False))
+#         raise Exception("No response content from the model")
+
+#     nova_like = {"output": {"message": {"content": [{"text": text}]}}}
+#     return {"body": io.BytesIO(json.dumps(nova_like).encode("utf-8"))}
 
 
 def invoke_bedrock(**kwargs):
@@ -192,7 +260,7 @@ def lambda_handler(event, context):
         request_payload = {
             "messages": bedrock_messages,
             "inferenceConfig": {
-                "maxTokens": 512,
+                "maxTokens": 16,
                 "stopSequences": [],
                 "temperature": 0.7,
                 "topP": 0.9

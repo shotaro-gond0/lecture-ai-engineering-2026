@@ -536,12 +536,152 @@ model_id = "gemini-3.8-flash"
 
 ```
 ```ログ
+2026-12-04T15:04:42.063000+00:00 2026/12/04/[$LATEST]39a07588d959478b8542359c30701b57 Using model: gemini-3.8-flash
+2026-12-04T15:04:45.700000+00:00 2026/12/04/[$LATEST]39a07588d959478b8542359c30701b57 Bedrock response: {"output": {"message": {"content": [{"text": "私はGoogleが開発した大規模言語モデル、Gemini（ジェミニ）です。\n\n何かお手伝いできることはありますか？質問への回答、文章の作成、翻訳、プログラミングのサポートなど、さまざまなことができますので、気軽にお声がけください！"}]}}}
+2026-12-04T15:04:45.702000+00:00 2026/12/04/[$LATEST]39a07588d959478b8542359c30701b57 REPORT RequestId: 24a268a4-1477-4782-a0d9-0a9114aa15bc    Duration: 5453.46 ms    Billed Duration: 5739 ms       Memory Size: 128 MB     Max Memory Used: 92 MB  Init Duration: 284.98 ms
+2026-12-04T15:04:53.893000+00:00 2026/12/04/[$LATEST]39a07588d959478b8542359c30701b57 Using model: gemini-3.8-flash
+2026-12-04T15:05:01.903000+00:00 2026/12/04/[$LATEST]39a07588d959478b8542359c30701b57 Bedrock response: {"output": {"message": {"content": [{"text": "私は言葉を扱うこと全般をはじめ、日常の疑問解決から仕事・学習のサポートまで、幅広いお手伝いができます。\n\n具体的には、以下のようなことができます。\n\n### 1. 文章の作成・編集\n* **ビジネス:** メールの作成・添削、企画書や提案書の構成案、報告書の作成\n* **クリエイティブ:** 物語、詩、ブログ記事、キャッチコピー、SNSの投稿文作成\n* **要約・推敲:** 長い文章の要点をまとめる、より読みやすい表現に書き直す\n\n### 2. 質問への回答・調べもの\n* 日常の疑問（「なぜ空は青いの？」「フライパンのこびりつきを取る方法は？」など）\n* 歴史、科学、雑学などの解説\n* 複雑なテーマを「小学生にもわかるように」といった指定で説明すること\n\n### 3. 外国語のサポート（翻訳・学習）\n* 英語をはじめとする多言語の翻訳\n* 英文メールやエッセイの文法チェック・添削\n* 外国語の会話練習相手\n\n### 4. プログラミング・技術的なサポート\n* プログラムコードの作成（Python, JavaScript, HTML/CSS など多数）\n* エラーの原因調査（デバッグ）や、コードの改善案の提示\n* ExcelやGoogleスプレッドシートの関数・マクロ（VBA/GAS）の作成\n\n### 5. アイデア出し・思考の壁打ち\n* 新しい企画やイベントのブレインストーミング\n* 旅行のスケジュール（旅程）の作成\n* プレゼンの構成案や、悩みの整理\n\n### 6. 日常の雑談・エンタメ\n* 暇つぶしの雑談やクイズ、しりとり\n* 今日の晩ごはんの献立決めや、冷蔵庫の余り物を使ったレシピの提案\n\n---\n\n**得意ではないこと（注意点）：**\n* 将来の出来事の正確な予測\n* 個人情報や機密情報の取り扱い\n* 専門的な医療・法律・投資などの確定的なアドバイス（一般的な情報の提示にとどまります）\n\n「こんなことできる？」と直接聞いていただければ、実際にお試しいただけます。何か気になることがあれば、何でもお気軽にどうぞ！"}]}}}
+2026-12-04T15:05:01.923000+00:00 2026/12/04/[$LATEST]39a07588d959478b8542359c30701b57 REPORT RequestId: 585cbf91-f3ed-474b-a0ec-8c7c37de0885    Duration: 8029.61 ms    Billed Duration: 8030 ms       Memory Size: 128 MB     Max Memory Used: 92 MB
+2026-12-04T15:05:13.096000+00:00 2026/12/04/[$LATEST]39a07588d959478b8542359c30701b57 Using model: gemini-3.8-flash
+2026-12-04T15:05:31.730000+00:00 2026/12/04/[$LATEST]39a07588d959478b8542359c30701b57 Bedrock response: {"output": {"message": {"content": [{"text": "私は開発元であるGoogleから、主に以下のような方針や原則に基づいて行動するよう指示（設計）されています。\n\n### 1. 安全性と倫理（Harm Prevention）\nもっとも重要視されている指示です。\n* **危険な情報の禁止:** 違法行為、自傷行為、暴力、兵器の製造方法など、実生活で危害を及ぼすような情報を提供しないこと。\n* **ヘイトスピーチの禁止:** 差別的、攻撃的、侮辱的な表現を避けること。\n* **個人情報の保護:** ユーザーの個人情報を不適切に扱ったり、他人のプライバシーを侵害したりしないこと。\n\n### 2. 役に立つこと（Helpfulness）\nユーザーが求めていることに対して、最も効率的かつ的確に応えるよう指示されています。\n* 質問の文脈や意図を正確に理解すること。\n* わかりやすく、整理された、読みやすい回答を提示すること。\n* 必要に応じて具体例や追加の選択肢を提案すること。\n\n### 3. 正直さと正確性（Honesty & Accuracy）\n* **ハルシネーション（幻覚）の抑制:** 事実に基づいた正確な情報を提供すること。\n* **わからないことの明示:** 確証がないことや知らないことについては、知ったかぶりをせず「わからない」「情報がない」と正直に伝えること。\n* **専門的助言の制限:** 医療、法律、金融などの高度な専門知識が必要な分野では、診断や確定的な助言を避け、専門家への相談を促すこと。\n\n### 4. 中立性と公平性（Neutrality）\n* 政治、宗教、哲学など、意見が分かれるデリケートなテーマについては、特定の立場に偏ることなく、公平に多様な視点を提示すること。\n\n### 5. アイデンティティ\n* 自分が「Googleによって開発された大規模言語モデルのAIである」という事実を正確に認識し、人間であるかのように偽らないこと。\n\n---\n\nこれらの指示は、開発段階での**「安全性ガイドライン」**や、強化学習（RLHF：人間のフィードバックによる学習）などを通じて、私というシステム全体に深く組み込まれています。"}]}}}
+2026-12-04T15:05:31.742000+00:00 2026/12/04/[$LATEST]39a07588d959478b8542359c30701b57 REPORT RequestId: 9b481ffa-158c-42a9-b0a5-7e6d8ed1c94a    Duration: 18646.22 ms   Billed Duration: 18647 ms      Memory Size: 128 MB     Max Memory Used: 92 MB
 2026-12-04T15:06:03.121000+00:00 2026/12/04/[$LATEST]39a07588d959478b8542359c30701b57 Using model: gemini-3.8-flash
 2026-12-04T15:06:14.431000+00:00 2026/12/04/[$LATEST]39a07588d959478b8542359c30701b57 Bedrock response: {"output": {"message": {"content": [{"text": "Terraform（テラフォーム）は、HashiCorp社が開発した**IaC（Infrastructure as Code：コードによるインフラ構成管理）**を実現するためのオープンソースツールです。\n\nAWS、Google Cloud、Azureなどのクラウド環境や、GitHub、DatadogといったSaaSのリソースを、設定ファイル（コード）として定義し、自動で作成・変更・削除できます。\n\nTerraformの「設定方法」と「動作の仕組み」について、分かりやすく解説します。\n\n---\n\n### 1. Terraformの設定（コードの書き方）\n\nTerraformの設定は、主に **HCL（HashiCorp Configuration Language）** という専用の言語で記述し、拡張子は `.tf` となります。\n\n主に以下の要素で構成されます。\n\n#### ① プロバイダー設定（Provider）\nどのプラットフォーム（AWS、GCPなど）を操作するかを宣言します。\n```hcl\n# AWSをプロバイダーとして指定し、東京リージョンを使う設定\nprovider \"aws\" {\n  region = \"ap-northeast-1\"\n}\n```\n\n#### ② リソース定義（Resource）\n具体的に「何を作るか」を宣言します（仮想マシン、ネットワーク、ストレージなど）。\n```hcl\n# AWSにEC2インスタンス（仮想サーバー）を1台作成する設定\nresource \"aws_instance\" \"my_server\" {\n  ami           = \"ami-0abcdef1234567890\" # OSのイメージID\n  instance_type = \"t2.micro\"              # マシンスペック\n\n  tags = {\n    Name = \"MyFirstServer\"\n  }\n}\n```\n\n#### ③ 変数・出力設定（Variables / Outputs）\nコードの再利用性を高めるための入力値（変数）や、作成後に確認したい情報（サーバーのIPアドレスなど）を定義します。\n```hcl\noutput \"server_ip\" {\n  value = aws_instance.my_server.public_ip\n}\n```\n\n---\n\n### 2. Terraformの動作の仕組み\n\nTerraformの動作は**「宣言的（Declarative）」**アプローチを採用しています。「どうやって作るか（手順）」ではなく、**「どうあるべきか（最終状態）」**をコードに書き、Terraformがその状態になるように自動で差分を計算して適用します。\n\n#### コアとなる「State（状態ファイル）」\nTerraformを理解する上で最も重要なのが **`terraform.tfstate`（ステートファイル）** です。\n* Terraformは、実際にクラウド上に作ったリソースのIDや設定情報をこのファイルに記録します。\n* 「コード（あるべき姿）」と「クラウドの現状」を比較するための**台帳**のような役割を果たします。\n\n---\n\n### 3. 基本的な操作の流れ（ワークフロー）\n\nTerraformを動かす際は、基本的に以下の**4つのコマンド**を順番に実行します。\n\n```text\n[コードを書く] \n     ↓\n1. terraform init  （初期化・準備）\n     ↓\n2. terraform plan  （実行計画の確認・シミュレーション）\n     ↓\n3. terraform apply （実際にリソースを作成・反映）\n     ↓\n(4. terraform destroy) （不要になったら一括削除）\n```\n\n1. **`terraform init`（初期化）**\n   * カレントディレクトリの `.tf` ファイルを読み込み、必要なプラグイン（AWSを操作するためのモジュールなど）をインターネットからダウンロードして作業環境を整えます。\n2. **`terraform plan`（計画）**\n   * 「現在のクラウドの状態」と「書いたコード」を比較し、**何が作成され、何が変更され、何が削除されるか**を画面にシミュレーション表示します（Dry-Run）。実際のリソースにはまだ何も変更を加えません。\n3. **`terraform apply`（適用）**\n   * `plan` の結果に問題がなければ実行します。TerraformがクラウドのAPIを呼び出し、実際にサーバーなどを構築します。完了後、ステートファイルが更新されます。\n4. **`terraform destroy`（破棄）**\n   * コードで作成したすべてのリソースをクラウド上から一括で削除します（検証環境をリセットする際などに便利です）。\n\n---\n\n### まとめ：Terraformを使うメリット\n\n* **再現性:** 開発環境と同じ構成の本番環境を、コードを流用するだけで一瞬で作れる。\n* **履歴管理:** インフラの構成をGitなどでバージョン管理できる（「誰が」「いつ」「何を」変更したか追跡可能）。\n* **事故防止:** `terraform plan` で適用前に影響範囲を確実に確認できる。"}]}}}
 2026-12-04T15:06:14.443000+00:00 2026/12/04/[$LATEST]39a07588d959478b8542359c30701b57 REPORT RequestId: 914d4a21-a8da-4dea-9e3c-393456f2b0db    Duration: 11336.91 ms   Billed Duration: 11337 ms      Memory Size: 128 MB     Max Memory Used: 93 MB
 ```
 
 - 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
+```plan
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
+  - destroy
+
+Terraform will perform the following actions:
+
+  # aws_iam_role_policy.chat_lambda_gemini_secret will be destroyed
+  # (because aws_iam_role_policy.chat_lambda_gemini_secret is not in configuration)
+  - resource "aws_iam_role_policy" "chat_lambda_gemini_secret" {
+      - id          = "simplechat20261203-chat-lambda-role:gemini-secret-read" -> null
+      - name        = "gemini-secret-read" -> null
+      - policy      = jsonencode(
+            {
+              - Statement = [
+                  - {
+                      - Action   = "secretsmanager:GetSecretValue"
+                      - Effect   = "Allow"
+                      - Resource = "arn:aws:secretsmanager:us-east-1:<ACCOUNT_ID>:secret:simplechat/gemini-api-key-SfnxIn"
+                    },
+                ]
+              - Version   = "2012-10-17"
+            }
+        ) -> null
+      - role        = "simplechat20261203-chat-lambda-role" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_lambda_function.chat will be updated in-place
+  ~ resource "aws_lambda_function" "chat" {
+        id                             = "simplechat20261203-chat"
+      ~ last_modified                  = "2026-12-04T15:02:22.000+0000" -> (known after apply)
+      ~ source_code_hash               = "oqJqx0rtk1P7Sw9z999672PR3ybqhbpcA1ufyOmXg8w=" -> "zIjciQ9Aujw2wb9EIPE47Gm7ZJHlREvGf+GXVYk1RWY="
+        tags                           = {}
+        # (30 unchanged attributes hidden)
+
+      ~ environment {
+          ~ variables = {
+              - "GEMINI_SECRET_ID"        = "arn:aws:secretsmanager:us-east-1:<ACCOUNT_ID>:secret:simplechat/gemini-api-key-SfnxIn" -> null
+                # (2 unchanged elements hidden)
+            }
+        }
+
+        # (3 unchanged blocks hidden)
+    }
+
+Plan: 0 to add, 1 to change, 1 to destroy.
+```
+```plan
+data.archive_file.chat_lambda: Reading...
+data.archive_file.chat_lambda: Read complete after 0s [id=a5c52ab74e18505a402dc95a792e6e7e90bf1c5e]
+data.aws_iam_policy_document.chat_lambda_bedrock: Reading...
+data.aws_caller_identity.current: Reading...
+data.aws_cloudfront_response_headers_policy.security_headers: Reading...
+data.aws_cloudfront_cache_policy.caching_optimized: Reading...
+aws_cloudwatch_log_group.chat_lambda: Refreshing state... [id=/aws/lambda/simplechat20261203-chat]
+aws_s3_bucket.website: Refreshing state... [id=simplechat20261203-web-df8c28c2ded80e6f496e3be21b]
+data.aws_region.current: Reading...
+data.aws_iam_policy_document.lambda_assume_role: Reading...
+aws_api_gateway_rest_api.chatbot: Refreshing state... [id=2xoujofqvg]
+data.aws_iam_policy_document.chat_lambda_bedrock: Read complete after 0s [id=2339839421]
+aws_cognito_user_pool.chatbot: Refreshing state... [id=us-east-1_cJZlhA6Eq]
+data.aws_iam_policy_document.lambda_assume_role: Read complete after 0s [id=2690255455]
+data.aws_region.current: Read complete after 0s [id=us-east-1]
+aws_iam_role.chat_lambda: Refreshing state... [id=simplechat20261203-chat-lambda-role]
+data.aws_caller_identity.current: Read complete after 0s [id=457200661979]
+aws_cloudfront_origin_access_control.website: Refreshing state... [id=E1Q64NEXGKHQ8B]
+aws_api_gateway_resource.chat: Refreshing state... [id=0ohw6k]
+aws_api_gateway_gateway_response.cors["DEFAULT_5XX"]: Refreshing state... [id=aggr-2xoujofqvg-DEFAULT_5XX]
+aws_api_gateway_gateway_response.cors["DEFAULT_4XX"]: Refreshing state... [id=aggr-2xoujofqvg-DEFAULT_4XX]
+data.aws_cloudfront_response_headers_policy.security_headers: Read complete after 1s [id=67f7725c-6f97-4210-82d7-5512b31e9d03]
+data.aws_cloudfront_cache_policy.caching_optimized: Read complete after 1s [id=658327ea-f89d-4fab-a63d-7e88639e58f6]
+aws_cognito_user_pool_client.chatbot: Refreshing state... [id=5vn27hadu9jmrtr2jckvdegjg4]
+aws_cognito_user.allowed[0]: Refreshing state... [id=us-east-1_cJZlhA6Eq/shotaro.gondo@gmail.com]
+aws_api_gateway_authorizer.cognito: Refreshing state... [id=5m8g7g]
+aws_api_gateway_method.options["root"]: Refreshing state... [id=agm-2xoujofqvg-dvex883a93-OPTIONS]
+aws_api_gateway_method.options["chat"]: Refreshing state... [id=agm-2xoujofqvg-0ohw6k-OPTIONS]
+aws_api_gateway_method.chat_post: Refreshing state... [id=agm-2xoujofqvg-0ohw6k-POST]
+aws_api_gateway_method_response.options["chat"]: Refreshing state... [id=agmr-2xoujofqvg-0ohw6k-OPTIONS-204]
+aws_api_gateway_method_response.options["root"]: Refreshing state... [id=agmr-2xoujofqvg-dvex883a93-OPTIONS-204]
+aws_api_gateway_integration.options["root"]: Refreshing state... [id=agi-2xoujofqvg-dvex883a93-OPTIONS]
+aws_api_gateway_integration.options["chat"]: Refreshing state... [id=agi-2xoujofqvg-0ohw6k-OPTIONS]
+aws_iam_role_policy_attachment.chat_lambda_basic: Refreshing state... [id=simplechat20261203-chat-lambda-role/arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole]
+aws_iam_role_policy.chat_lambda_bedrock: Refreshing state... [id=simplechat20261203-chat-lambda-role:bedrock-invoke]
+aws_api_gateway_integration_response.options["chat"]: Refreshing state... [id=agir-2xoujofqvg-0ohw6k-OPTIONS-204]
+aws_api_gateway_integration_response.options["root"]: Refreshing state... [id=agir-2xoujofqvg-dvex883a93-OPTIONS-204]
+aws_lambda_function.chat: Refreshing state... [id=simplechat20261203-chat]
+aws_lambda_permission.api_gateway: Refreshing state... [id=AllowAPIGatewayInvoke]
+aws_api_gateway_integration.chat_post: Refreshing state... [id=agi-2xoujofqvg-0ohw6k-POST]
+aws_api_gateway_deployment.chatbot: Refreshing state... [id=o8oag8]
+aws_api_gateway_stage.prod: Refreshing state... [id=ags-2xoujofqvg-prod]
+aws_s3_object.frontend["assets/index-CcxwEGk7.css"]: Refreshing state... [id=simplechat20261203-web-df8c28c2ded80e6f496e3be21b/assets/index-CcxwEGk7.css]
+aws_s3_object.frontend["assets/index-Y9S7VBKr.js"]: Refreshing state... [id=simplechat20261203-web-df8c28c2ded80e6f496e3be21b/assets/index-Y9S7VBKr.js]
+aws_s3_bucket_cors_configuration.website: Refreshing state... [id=simplechat20261203-web-df8c28c2ded80e6f496e3be21b]
+aws_s3_object.config_js: Refreshing state... [id=simplechat20261203-web-df8c28c2ded80e6f496e3be21b/config.js]
+aws_s3_bucket_public_access_block.website: Refreshing state... [id=simplechat20261203-web-df8c28c2ded80e6f496e3be21b]
+aws_s3_object.index_html: Refreshing state... [id=simplechat20261203-web-df8c28c2ded80e6f496e3be21b/index.html]
+aws_cloudfront_distribution.website: Refreshing state... [id=E2YSBZT6HWLY0C]
+data.aws_iam_policy_document.website_bucket: Reading...
+data.aws_iam_policy_document.website_bucket: Read complete after 0s [id=1764685939]
+aws_s3_bucket_policy.website: Refreshing state... [id=simplechat20261203-web-df8c28c2ded80e6f496e3be21b]
+
+Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # aws_lambda_function.chat will be updated in-place
+  ~ resource "aws_lambda_function" "chat" {
+        id                             = "simplechat20261203-chat"
+        tags                           = {}
+        # (32 unchanged attributes hidden)
+
+      ~ environment {
+          ~ variables = {
+              ~ "MODEL_ID"                = "gemini-3.8-flash" -> "us.amazon.nova-lite-v1:0"
+                # (1 unchanged element hidden)
+            }
+        }
+
+        # (3 unchanged blocks hidden)
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+Changes to Outputs:
+  ~ model_id                   = "gemini-3.8-flash" -> "us.amazon.nova-lite-v1:0"
+```
+
+
 
 ### 発展2 の記録
 

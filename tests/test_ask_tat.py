@@ -1,6 +1,7 @@
 """CLI tests for the ask_tat timing command."""
 
 from app import ask_tat as ask_tat_module
+from app.config import MODEL
 
 
 def test_query_file_is_used_for_request(monkeypatch, capsys, tmp_path):
@@ -21,7 +22,8 @@ def test_query_file_is_used_for_request(monkeypatch, capsys, tmp_path):
 
     assert asked == ["ファイルからの長い質問"]
     assert capsys.readouterr().out.splitlines() == [
-        "gemini-3.5-flash-lite;123;45;0.67",
+        # "gemini-3.5-flash-lite;123;45;0.67",
+        f"{MODEL};123;45;0.67",
         "#" * 60,
         "回答",
     ]

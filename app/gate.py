@@ -34,7 +34,30 @@ EXPERIMENT = "lec08-gate"
 
 # 回答の中の出典「第N回・PDF p.N」。N（回）を取り出す
 CITATION = re.compile(r"第\s*(\d+)\s*回\s*[・･、,]?\s*PDF\s*p\.?\s*\d+")
-CHECK_NAMES = {"citation": "出典", "searched": "検索", "no_search_error": "検索エラーなし", "expected_lecture": "根拠の回"}
+CHECK_NAMES = {
+    "citation": "出典",
+    "searched": "検索",
+    "no_search_error": "検索エラーなし",
+    "expected_lecture": "根拠の回",
+    "cited_pages_retrieved": "出典のページ"}
+# ページ1件分: 「p.51」または範囲「p.51-52」（ハイフン類・波線に対応。終端の p. は省略可）
+_PAGE_ITEM = r"p\.?\s*\d+(?:\s*[-‐–—−~～〜]\s*(?:p\.?\s*)?\d+)?"
+# 「第N回・PDF」の後ろに、ページが「、」「,」区切りで1件以上続く形
+CITATION_PAGES = re.compile(
+    r"第\s*(\d+)\s*回\s*[・･、,]?\s*PDF\s*"
+    rf"({_PAGE_ITEM}(?:\s*[、,，]\s*{_PAGE_ITEM})*)"
+)
+# ページ部分から、1件ずつ開始と終了を取り出す
+_PAGE_PARTS = re.compile(r"p\.?\s*(\d+)(?:\s*[-‐–—−~～〜]\s*(?:p\.?\s*)?(\d+))?")
+def extract_citations(answer: str) -> set[tuple[int, int]]:
+    """回答の出典を (回, ページ) の集合にする。範囲は1ページずつに展開する。"""
+    pairs = set()
+    for lec, pages in CITATION_PAGES.findall(answer):
+        for start, end in _PAGE_PARTS.findall(pages):
+            first = int(start)
+            last = max(first, int(end)) if end else first   # 逆順（p.52-51）は先頭だけ数える
+            pairs |= {(int(lec), page) for page in range(first, last + 1)}
+    return pairs
 
 # 答えを決めるもの（モデル・指示・参照データ・行動・物差し）と、run に記録する項目の対応
 CATEGORIES = {
@@ -150,7 +173,10 @@ def stage0(current: dict, baseline: dict | None) -> bool:
 
 
 # ---------------------------------------------------------------- 段階1
-def check_answer(answer: str, called: list[str], search_errors: list[str], expect_lecture: int,
+def check_answer(answer: str,
+                 called: list[str],
+                 search_errors: list[str],
+                 expect_lecture: int,
                  retrieved: set[tuple[int, int]]) -> dict:
     """ルールで判定する。どれも LLM を呼ばずに決まる。
 
@@ -158,11 +184,14 @@ def check_answer(answer: str, called: list[str], search_errors: list[str], expec
     """
     cited = {int(n) for n in CITATION.findall(answer)}
     # TODO(第8回 宿題・実装): 回答に書いたページが retrieved に含まれるかを確かめるルールを足そう
+    cited_pages = extract_citations(answer)
+    
     return {
         "citation": bool(cited),
         "searched": "search_materials" in called,
         "no_search_error": not search_errors,
         "expected_lecture": expect_lecture in cited,
+        "cited_pages_retrieved": cited_pages <= retrieved,
     }
 
 
@@ -246,6 +275,7 @@ def summarize(rounds: list[list[dict]]) -> dict:
     metrics = {
         "pass_rate": statistics.mean(r["passed"] for r in flat),
         "citation_rate": rate("citation"),
+        "cited_pages_retrieved_rate": rate("cited_pages_retrieved"),
         "expected_lecture_rate": rate("expected_lecture"),
         "search_error_rate": 1 - rate("no_search_error"),
         "requests_per_question": per_question("requests"),

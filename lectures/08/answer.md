@@ -38,7 +38,20 @@
 - 気づき・疑問：
   - 回答に内容と出典の組が複数ある場合、その組み合わせがあっているかどうかはこの追加検査項目では検出できない。昨今の精度の高いLLMサービスを利用している場合はそのような齟齬が発生することは稀と考えられるが、回答の妥当性に高精度が求められるなど、それが必要な場合は、単純なパターン抽出ではできないため、専用のプロンプトを開発して LLM as a judge によって判定するといった手間をかけた方法が必要と考えられる。
 
-- 取り組んだレベル：基礎 / 実装 / 発展
+- 取り組んだレベル：発展
 - やったこと：
+  - gate.yml を .github/workflows に追加
+  - 新しいブランチを作成 lec08 -> lec08-gate-test
+  - app.agent の INSTRUCTION から出典表示指示を削除
+  - git add . && git commit -m "出典指示を削除"
+  - git push
+  - gh pr create --base lec08
+  - PRを確認: https://github.com/shotaro-gond0/lecture-ai-engineering-2026/actions/workflows/gate.yml
+    - 登録されたアクション"品質ゲート"を確認: https://github.com/shotaro-gond0/lecture-ai-engineering-2026/actions/runs/48674402178
+  - git revert --no-edit HEAD
+  - git push
 - 結果：
+  - "品質ゲート": Status = Failure
+    - gate: 段階1 で失敗 -- 退行ケース３件すべて不合格 https://github.com/shotaro-gond0/lecture-ai-engineering-2026/actions/runs/48674402178/job/149608510513
 - 気づき・疑問：
+  - GitHub Actions による CI パイプラインに品質ゲートを設定することで、コードの変更・コミットの影響による退行が発生したとき、PR の段階で自動的に検出することができ、PRをリクエストした開発者が自分でその結果を見て修正できるので、無用なレビュー工数を削減することができる。
